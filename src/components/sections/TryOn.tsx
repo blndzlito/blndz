@@ -180,7 +180,7 @@ export default function TryOn() {
         className="halftone absolute inset-x-0 top-0 h-40 text-blood/40 [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
 
-      <div className="shell relative grid gap-y-10 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-x-20 lg:gap-y-0">
+      <div className="shell relative grid grid-cols-1 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-x-20 lg:gap-y-0">
         {/* On a phone the order is heading, preview, steps; on a wide screen the preview sits beside both. */}
         <div className="lg:col-start-1 lg:row-start-1">
           <Reveal>
@@ -291,7 +291,7 @@ export default function TryOn() {
           </Reveal>
         </div>
 
-        <div className="lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <Reveal delay={0.1}>
             <ol className="space-y-10 lg:mt-12">
               <li>
@@ -315,61 +315,13 @@ export default function TryOn() {
               </li>
 
               <li>
-                <p className="eyebrow mb-4 text-ash">Step 2 — Pick a cut</p>
-                <div
-                  role="radiogroup"
-                  aria-label="Haircut style"
-                  className="grid grid-cols-4 gap-2"
-                >
-                  {tryOnStyles.map(({ name, image }) => {
-                    const active = name === style;
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setStyle(name);
-                          setProblem(null);
-                        }}
-                        className={`group/cut flex flex-col border text-left transition-colors ${
-                          active ? "border-bone" : "border-bone/15 hover:border-bone/60"
-                        }`}
-                      >
-                        <span className="relative block aspect-[4/5] overflow-hidden bg-steel">
-                          {/* eslint-disable-next-line @next/next/no-img-element -- small fixed-size thumbnail, one file fits every screen */}
-                          <img
-                            src={image}
-                            alt=""
-                            width={320}
-                            height={400}
-                            loading="lazy"
-                            decoding="async"
-                            className={`size-full object-cover transition-[filter,opacity] duration-500 ${
-                              active
-                                ? ""
-                                : "opacity-70 grayscale group-hover/cut:opacity-100 group-hover/cut:grayscale-0"
-                            }`}
-                          />
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-blood"
-                            />
-                          )}
-                        </span>
-                        <span
-                          className={`flex min-h-[2.6rem] grow items-center px-2 py-1.5 text-[0.7rem] font-medium leading-tight transition-colors sm:px-3 sm:text-sm ${
-                            active ? "bg-bone text-ink" : "text-fog group-hover/cut:text-bone"
-                          }`}
-                        >
-                          {name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <CutPicker
+                  value={style}
+                  onChange={(name) => {
+                    setStyle(name);
+                    setProblem(null);
+                  }}
+                />
               </li>
 
               <li>
@@ -398,14 +350,15 @@ export default function TryOn() {
                     </a>
                   )}
                 </div>
-                <p aria-live="polite" className="mt-4 min-h-5 max-w-[46ch] text-sm text-blood">
-                  {problem}
+                {/* One short line each, so neither wraps on a phone. */}
+                <p
+                  aria-live="polite"
+                  className={`mt-4 min-h-5 text-sm ${problem ? "text-blood" : "text-ash"}`}
+                >
+                  {problem ?? (remaining !== null && remaining > 0 && `${remaining} more today.`)}
                 </p>
-                <p className="mt-1 max-w-[46ch] text-sm leading-relaxed text-ash">
-                  {!photo && "Add a photo first. "}
-                  AI preview, not a promise: your barber tailors the real cut to
-                  your hair.
-                  {remaining !== null && remaining > 0 && ` ${remaining} more today.`}
+                <p className="mt-1 text-sm leading-relaxed text-ash">
+                  {photo ? "AI preview: your barber tailors the real cut." : "Add a photo first."}
                 </p>
               </li>
             </ol>
@@ -413,5 +366,129 @@ export default function TryOn() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Step 2: one row of cut cards that slides sideways, by swipe, trackpad or the arrows. */
+function CutPicker({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const measure = () => {
+      const start = track.scrollLeft <= 2;
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      setEdges((now) => (now.start === start && now.end === end ? now : { start, end }));
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(track);
+    track.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      sizes.disconnect();
+      track.removeEventListener("scroll", measure);
+    };
+  }, []);
+
+  function slide(direction: 1 | -1) {
+    const track = trackRef.current;
+    track?.scrollBy({ left: direction * track.clientWidth * 0.8 });
+  }
+
+  const arrow =
+    "grid size-10 place-items-center border border-bone/25 text-bone transition-colors enabled:hover:border-bone enabled:hover:bg-bone enabled:hover:text-ink disabled:opacity-30";
+
+  return (
+    <>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <p className="eyebrow text-ash">Step 2 — Pick a cut</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-label="Earlier cuts"
+            disabled={edges.start}
+            onClick={() => slide(-1)}
+            className={arrow}
+          >
+            <Chevron className="rotate-180" />
+          </button>
+          <button
+            type="button"
+            aria-label="More cuts"
+            disabled={edges.end}
+            onClick={() => slide(1)}
+            className={arrow}
+          >
+            <Chevron />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={trackRef}
+        role="radiogroup"
+        aria-label="Haircut style"
+        className="flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto"
+      >
+        {tryOnStyles.map(({ name, image }) => {
+          const active = name === value;
+          return (
+            <button
+              key={name}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={(e) => {
+                onChange(name);
+                // Bring a half-hidden card fully into the row.
+                e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }}
+              className={`group/cut flex shrink-0 basis-[42%] snap-start flex-col border text-left transition-colors sm:basis-[28%] ${
+                active ? "border-bone" : "border-bone/15 hover:border-bone/60"
+              }`}
+            >
+              <span className="relative block aspect-[4/5] overflow-hidden bg-steel">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small fixed-size thumbnail, one file fits every screen */}
+                <img
+                  src={image}
+                  alt=""
+                  width={320}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                  className={`size-full object-cover transition-[filter,opacity] duration-500 ${
+                    active
+                      ? ""
+                      : "opacity-70 grayscale group-hover/cut:opacity-100 group-hover/cut:grayscale-0"
+                  }`}
+                />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-2 top-2 size-2 rounded-full bg-blood"
+                  />
+                )}
+              </span>
+              <span
+                className={`px-3 py-3 text-sm font-medium leading-tight transition-colors ${
+                  active ? "bg-bone text-ink" : "text-fog group-hover/cut:text-bone"
+                }`}
+              >
+                {name}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Chevron({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className={`size-4 ${className}`}>
+      <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }
