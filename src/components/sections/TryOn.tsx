@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from
 import Reveal from "@/components/Reveal";
 import { BookLink, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
-import { TRY_ON_UPLOAD } from "@/lib/tryOnStyles";
+import { TRY_ON_UPLOAD, tryOnStyles } from "@/lib/tryOnStyles";
 
 /** What the visitor sees when the preview service says no. */
 const PROBLEMS: Record<string, string> = {
@@ -316,8 +316,12 @@ export default function TryOn() {
 
               <li>
                 <p className="eyebrow mb-4 text-ash">Step 2 — Pick a cut</p>
-                <div role="radiogroup" aria-label="Haircut style" className="flex flex-wrap gap-2">
-                  {site.tryOnStyles.map((name) => {
+                <div
+                  role="radiogroup"
+                  aria-label="Haircut style"
+                  className="grid grid-cols-4 gap-2"
+                >
+                  {tryOnStyles.map(({ name, image }) => {
                     const active = name === style;
                     return (
                       <button
@@ -329,13 +333,39 @@ export default function TryOn() {
                           setStyle(name);
                           setProblem(null);
                         }}
-                        className={`h-10 border px-4 text-sm font-medium transition-colors ${
-                          active
-                            ? "border-bone bg-bone text-ink"
-                            : "border-bone/20 text-fog hover:border-bone hover:text-bone"
+                        className={`group/cut flex flex-col border text-left transition-colors ${
+                          active ? "border-bone" : "border-bone/15 hover:border-bone/60"
                         }`}
                       >
-                        {name}
+                        <span className="relative block aspect-[4/5] overflow-hidden bg-steel">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- small fixed-size thumbnail, one file fits every screen */}
+                          <img
+                            src={image}
+                            alt=""
+                            width={320}
+                            height={400}
+                            loading="lazy"
+                            decoding="async"
+                            className={`size-full object-cover transition-[filter,opacity] duration-500 ${
+                              active
+                                ? ""
+                                : "opacity-70 grayscale group-hover/cut:opacity-100 group-hover/cut:grayscale-0"
+                            }`}
+                          />
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-blood"
+                            />
+                          )}
+                        </span>
+                        <span
+                          className={`flex min-h-[2.6rem] grow items-center px-2 py-1.5 text-[0.7rem] font-medium leading-tight transition-colors sm:px-3 sm:text-sm ${
+                            active ? "bg-bone text-ink" : "text-fog group-hover/cut:text-bone"
+                          }`}
+                        >
+                          {name}
+                        </span>
                       </button>
                     );
                   })}

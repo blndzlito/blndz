@@ -23,3 +23,6 @@
 
 /film/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/cuts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

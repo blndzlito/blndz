@@ -25,7 +25,7 @@ Values marked `TODO` are placeholders and must be replaced before launch:
 | Service names, prices, durations | `services` |
 | Portfolio photos | put files in `public/work/`, set `src` on each `work` item, delete its `sample: true`, run `npm run images` |
 | Brand film | replace `public/film/blndz-film.mp4` (H.264 MP4), or change `filmUrl` |
-| Try-on cuts and how the AI draws them | `src/lib/tryOnStyles.ts` |
+| Try-on cuts, their thumbnails and how the AI draws them | `src/lib/tryOnStyles.ts`; thumbnails are 320×400 files in `public/cuts/` |
 | Client reviews | `reviews`: paste real ones in and delete `sample: true` on each |
 
 ## Where things are
