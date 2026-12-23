@@ -26,7 +26,7 @@ export type TryOnEnv = {
   TRYON_DAILY_CAP?: string;
 };
 
-const DEFAULT_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+const DEFAULT_MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
 const MAX_UPLOAD_BYTES = 400_000;
 // 4:5, the same shape as the frame on the page.
 const OUTPUT = { width: 832, height: 1040 };
@@ -113,7 +113,7 @@ export async function tryOn(request: Request, env: TryOnEnv): Promise<Response> 
   const day = new Date().toISOString().slice(0, 10);
   const visitor = await visitorKey(request, day);
   const perVisitor = Number(env.TRYON_PER_VISITOR_DAILY ?? 5);
-  const siteCap = Number(env.TRYON_DAILY_CAP ?? 80);
+  const siteCap = Number(env.TRYON_DAILY_CAP ?? 100);
   const visitorCountKey = `tryon:${day}:visitor:${visitor}`;
   const siteCountKey = `tryon:${day}:site`;
 
