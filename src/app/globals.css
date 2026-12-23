@@ -167,34 +167,272 @@ body::after {
   }
 }
 
-/* The hero picture. It is sized from the hero's own box (cq units) so the
-   pavement in front of the shop always lands on the same line, just above the
-   copy, and the skyline rises to the foot of the wordmark.
+/* ── The hero picture ─────────────────────────────────────────────────────
+   It is sized from the hero's own box (cq units) so the pavement in front of
+   the shop always lands on the same line, just above the copy, and the
+   skyline rises to the foot of the wordmark.
    --w      how wide the picture is drawn
    --ratio  the file's width divided by its height
    --ground how far down the file the pavement is (0 = top, 1 = bottom)
-   --line   where that pavement sits in the hero */
+   --line   where that pavement sits in the hero
+   The rest say where things are in the picture, as a share of its width
+   (x, w) or height (y, h), so the moving parts land on them:
+   --pole-* the striped part of the barber pole    --lamp-* the globe above it
+   --glow-* the lit windows and their reflection   --sky   where the sky ends
+   --beam-y the height the light beams start from */
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  will-change: translate;
+}
 .hero-art {
-  --w: max(100cqw, 187cqh);
+  --w: max(104cqw, 187cqh);
   --ratio: 2.3331;
   --ground: 0.76;
   --line: 72cqh;
+  --pole-x: 48.04%;
+  --pole-y: 65.47%;
+  --pole-w: 0.55%;
+  --pole-h: 3.48%;
+  --lamp-x: 48.31%;
+  --lamp-y: 64.8%;
+  --lamp-w: 1.9%;
+  --glow-x: 39%;
+  --glow-y: 60%;
+  --glow-w: 22%;
+  --glow-h: 30%;
+  --sky: 45%;
+  --beam-y: 60%;
+  --beam-a: 30%;
+  --beam-b: 77%;
+  --dot: 0.3%;
   position: absolute;
   left: 50%;
   top: calc(var(--line) - var(--ground) * var(--w) / var(--ratio));
   width: var(--w);
-  max-width: none;
   height: calc(var(--w) / var(--ratio));
+  background: var(--color-ink);
+  /* Grow from the pavement, so the shop stays put and the skyline rises. */
+  transform-origin: 50% calc(var(--ground) * 100%);
   transform: translateX(-50%);
-  /* The file's black is a shade off the page's, so let only the light through. */
-  mix-blend-mode: screen;
+  animation: hero-drift 34s ease-in-out infinite alternate;
 }
 /* Phones held upright get the tall crop; keep in step with the <source> in Hero.tsx. */
 @media (max-aspect-ratio: 4/5) {
   .hero-art {
-    --w: max(100cqw, min(130cqw, 75cqh));
+    --w: max(104cqw, min(130cqw, 75cqh));
     --ratio: 0.5625;
     --ground: 0.745;
     --line: 71cqh;
+    --pole-x: 45.74%;
+    --pole-y: 66.81%;
+    --pole-w: 1.58%;
+    --pole-h: 2.52%;
+    --lamp-x: 46.48%;
+    --lamp-y: 66.28%;
+    --lamp-w: 5.4%;
+    --glow-x: 22%;
+    --glow-y: 63%;
+    --glow-w: 58%;
+    --glow-h: 16%;
+    --sky: 53%;
+    --beam-y: 62%;
+    --beam-a: 16%;
+    --beam-b: 88%;
+    --dot: 0.9%;
+  }
+  .hero-wide-only {
+    display: none;
+  }
+}
+@media not (max-aspect-ratio: 4/5) {
+  .hero-tall-only {
+    display: none;
+  }
+}
+.hero-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  /* The file's black is a shade off the page's, and the beams sit behind the
+     buildings, so let only the picture's light through. */
+  mix-blend-mode: screen;
+}
+
+/* Two searchlights sweeping the sky from behind the skyline. */
+.hero-beams {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 calc(var(--sky) - 12%), transparent var(--sky));
+}
+.hero-beam {
+  position: absolute;
+  top: 0;
+  height: var(--beam-y);
+  aspect-ratio: 1.5;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  background: conic-gradient(
+    from -5deg at 50% 100%,
+    transparent 0deg,
+    rgb(243 241 236 / 0.17) 5deg,
+    transparent 10deg
+  );
+  mask-image: radial-gradient(100% 100% at 50% 100%, #000 25%, transparent 96%);
+}
+.hero-beam-a {
+  left: var(--beam-a);
+  animation: hero-sweep-a 17s ease-in-out infinite alternate;
+}
+.hero-beam-b {
+  left: var(--beam-b);
+  animation: hero-sweep-b 23s ease-in-out infinite alternate;
+}
+
+/* Soft bloom from the shop windows onto the pavement. */
+.hero-glow {
+  position: absolute;
+  left: var(--glow-x);
+  top: var(--glow-y);
+  width: var(--glow-w);
+  height: var(--glow-h);
+  background: radial-gradient(50% 50% at 50% 45%, rgb(243 241 236 / 0.2), transparent);
+  animation: hero-breathe 7s ease-in-out infinite;
+}
+
+/* The globe on top of the pole. */
+.hero-lamp {
+  position: absolute;
+  left: var(--lamp-x);
+  top: var(--lamp-y);
+  width: var(--lamp-w);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.9) 0 16%, rgb(255 255 255 / 0.28) 34%, transparent 68%);
+  animation: hero-flicker 9s linear infinite;
+}
+
+/* The pole itself: red, white and black stripes that keep climbing. It is the
+   one spot of colour in the picture. */
+.hero-pole {
+  position: absolute;
+  left: var(--pole-x);
+  top: var(--pole-y);
+  width: var(--pole-w);
+  height: var(--pole-h);
+  overflow: hidden;
+  border-radius: 22% / 5%;
+  box-shadow: 0 0 0.6rem rgb(227 17 31 / 0.55);
+}
+.hero-pole::before {
+  content: "";
+  position: absolute;
+  inset: -100% -60%;
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-bone) 0 25%,
+    var(--color-blood) 25% 50%,
+    var(--color-bone) 50% 75%,
+    var(--color-ink) 75% 100%
+  );
+  /* One set of four stripes is a fifth of this box, three fifths of the pole. */
+  background-size: 100% 20%;
+  transform: skewY(-34deg);
+  animation: hero-pole 1.8s linear infinite;
+}
+.hero-pole::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Shade the edges so the stripes read as a cylinder. */
+  background: linear-gradient(to right, rgb(0 0 0 / 0.55), transparent 35% 60%, rgb(0 0 0 / 0.6));
+}
+
+/* Red warning lights on the tower tops. */
+.hero-beacon {
+  position: absolute;
+  width: max(3px, var(--dot));
+  aspect-ratio: 1;
+  translate: -50% -70%;
+  border-radius: 50%;
+  background: var(--color-blood);
+  box-shadow:
+    0 0 0.35rem 0.05rem rgb(227 17 31 / 0.9),
+    0 0 1.1rem 0.25rem rgb(227 17 31 / 0.45);
+  animation: hero-blink 2.8s ease-in-out infinite;
+}
+
+/* Nothing moves while the hero is off screen. */
+.hero-scene[data-paused] *,
+.hero-scene[data-paused] *::before {
+  animation-play-state: paused;
+}
+
+@keyframes hero-drift {
+  from {
+    transform: translateX(-50%) scale(1);
+  }
+  to {
+    transform: translateX(-50.6%) scale(1.05);
+  }
+}
+@keyframes hero-sweep-a {
+  from {
+    rotate: -26deg;
+  }
+  to {
+    rotate: 22deg;
+  }
+}
+@keyframes hero-sweep-b {
+  from {
+    rotate: 24deg;
+  }
+  to {
+    rotate: -30deg;
+  }
+}
+@keyframes hero-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes hero-flicker {
+  0%,
+  61%,
+  64%,
+  66%,
+  100% {
+    opacity: 1;
+  }
+  62%,
+  65% {
+    opacity: 0.35;
+  }
+}
+@keyframes hero-pole {
+  from {
+    transform: translateY(0) skewY(-34deg);
+  }
+  to {
+    transform: translateY(-20%) skewY(-34deg);
+  }
+}
+@keyframes hero-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45%,
+  60% {
+    opacity: 0.12;
   }
 }
