@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import Reveal from "@/components/Reveal";
 import { Eyebrow, MaybeLink } from "@/components/ui";
+import { fill, getDictionary, tr, type Dictionary, type Locale } from "@/lib/i18n";
 import { site, workCategories, type WorkItem } from "@/lib/site";
 
 const FILTERS = ["All", ...workCategories] as const;
@@ -23,7 +24,9 @@ const SIZES: Record<WorkItem["shape"], string> = {
   square: "(min-width: 768px) 25vw, 50vw",
 };
 
-export default function Work() {
+export default function Work({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+  const t = dict.work;
   const [filter, setFilter] = useState<Filter>("All");
   const items = site.work.filter(
     (item) => filter === "All" || item.category === filter,
@@ -35,22 +38,24 @@ export default function Work() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-8">
             <div>
-              <Eyebrow className="mb-6 text-ash">The work</Eyebrow>
+              <Eyebrow className="mb-6 text-ash">{t.eyebrow}</Eyebrow>
               <h2 className="font-display text-[clamp(3rem,8.4vw,8rem)] text-bone">
-                Proof, <span className="font-serif italic normal-case text-blood">cut by cut.</span>
+                {t.heading}{" "}
+                <span className="font-serif italic normal-case text-blood">{t.headingAccent}</span>
               </h2>
             </div>
             <MaybeLink
               href={site.social.instagram}
+              soon={dict.common.linkSoon}
               className="eyebrow border-b border-bone/30 pb-2 text-fog transition-colors hover:border-blood hover:text-bone"
             >
-              Latest on Instagram
+              {t.instagram}
             </MaybeLink>
           </div>
 
           <div
             role="tablist"
-            aria-label="Filter the portfolio"
+            aria-label={t.filterLabel}
             className="mt-10 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]"
           >
             {FILTERS.map((name) => {
@@ -68,7 +73,7 @@ export default function Work() {
                       : "border-bone/20 text-fog hover:border-bone hover:text-bone"
                   }`}
                 >
-                  {name}
+                  {name === "All" ? t.all : t.categories[name]}
                 </button>
               );
             })}
@@ -90,7 +95,7 @@ export default function Work() {
                 transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                 className={`group relative overflow-hidden bg-steel ${SHAPE[item.shape]}`}
               >
-                <Tile item={item} />
+                <Tile item={item} locale={locale} dict={dict} />
               </motion.li>
             ))}
           </AnimatePresence>
@@ -100,21 +105,24 @@ export default function Work() {
   );
 }
 
-function Tile({ item }: { item: WorkItem }) {
+function Tile({ item, locale, dict }: { item: WorkItem; locale: Locale; dict: Dictionary }) {
+  const t = dict.work;
+  const title = tr(item.title, locale);
+
   return (
     <figure className="absolute inset-0">
       {item.src ? (
         <>
           <Image
             src={item.src}
-            alt={item.sample ? `${item.title}, sample image` : `${item.title} by BLNDZ`}
+            alt={fill(item.sample ? t.sampleAlt : t.photoAlt, { title })}
             fill
             sizes={SIZES[item.shape]}
             className="work-photo object-cover transition-[filter,transform] duration-700 ease-expo group-hover:scale-105"
           />
           {item.sample && (
             <span className="eyebrow absolute left-2 top-2 border border-bone/25 bg-ink/60 px-1.5 py-1 text-bone/80 md:left-4 md:top-4 md:px-2 md:py-1.5">
-              Sample
+              {dict.common.sample}
             </span>
           )}
         </>
@@ -127,13 +135,13 @@ function Tile({ item }: { item: WorkItem }) {
             {item.id}
           </span>
           <span className="eyebrow absolute left-4 top-4 border border-bone/25 px-2 py-1.5 text-bone/60">
-            Photo slot
+            {t.photoSlot}
           </span>
         </div>
       )}
       <figcaption className="absolute inset-x-0 bottom-0 flex flex-col-reverse gap-1.5 bg-gradient-to-t from-ink/85 to-transparent p-3 pt-14 md:flex-row md:items-end md:justify-between md:gap-3 md:p-4 md:pt-16">
-        <span className="font-display text-xl text-bone md:text-3xl">{item.title}</span>
-        <span className="eyebrow shrink-0 text-blood md:pb-1">{item.category}</span>
+        <span className="font-display text-xl text-bone md:text-3xl">{title}</span>
+        <span className="eyebrow shrink-0 text-blood md:pb-1">{t.categories[item.category]}</span>
       </figcaption>
     </figure>
   );

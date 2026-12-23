@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Arrow } from "@/components/ui";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -14,7 +15,9 @@ export default function SignupForm({
   cta,
   tone = "dark",
   context,
+  locale,
 }: {
+  locale: Locale;
   /** Which list this signup belongs to. */
   list: "rewards";
   cta: string;
@@ -23,6 +26,7 @@ export default function SignupForm({
   /** Extra detail to store with the lead. */
   context?: string;
 }) {
+  const copy = getDictionary(locale).signup;
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
   const [wantsSms, setWantsSms] = useState(false);
@@ -74,7 +78,7 @@ export default function SignupForm({
   if (status === "done") {
     return (
       <p role="status" className="font-serif text-3xl italic leading-tight">
-        You&rsquo;re on the list. We&rsquo;ll be in touch.
+        {copy.done}
       </p>
     );
   }
@@ -86,7 +90,7 @@ export default function SignupForm({
       <div className="flex items-end gap-3">
         <div className="flex-1">
           <label htmlFor={`${id}-email`} className="sr-only">
-            Email address
+            {copy.email}
           </label>
           <input
             id={`${id}-email`}
@@ -94,7 +98,7 @@ export default function SignupForm({
             type="email"
             required
             autoComplete="email"
-            placeholder="Email address"
+            placeholder={copy.email}
             className={field}
           />
         </div>
@@ -103,7 +107,7 @@ export default function SignupForm({
           disabled={status === "sending"}
           className={`group inline-flex h-13 shrink-0 items-center gap-2.5 px-5 font-display text-[1.05rem] tracking-[0.04em] leading-none transition-colors duration-300 disabled:opacity-60 ${t.button}`}
         >
-          {status === "sending" ? "Sending" : cta}
+          {status === "sending" ? copy.sending : cta}
           <Arrow />
         </button>
       </div>
@@ -125,17 +129,13 @@ export default function SignupForm({
           onChange={(e) => setWantsSms(e.target.checked)}
           className={`mt-0.5 size-4 shrink-0 appearance-none border transition-colors ${t.check}`}
         />
-        <span>
-          Text me too. I agree to receive marketing texts from BLNDZ at the
-          number I provide. Consent is not a condition of purchase. Msg &amp; data
-          rates may apply. Reply STOP to opt out.
-        </span>
+        <span>{copy.smsConsent}</span>
       </label>
 
       {wantsSms && (
         <div className="mt-4">
           <label htmlFor={`${id}-phone`} className="sr-only">
-            Mobile number
+            {copy.phone}
           </label>
           <input
             id={`${id}-phone`}
@@ -143,7 +143,7 @@ export default function SignupForm({
             type="tel"
             required
             autoComplete="tel"
-            placeholder="Mobile number"
+            placeholder={copy.phone}
             className={field}
           />
         </div>
@@ -151,7 +151,7 @@ export default function SignupForm({
 
       {status === "error" && (
         <p role="alert" className="mt-4 text-sm font-medium">
-          That didn&rsquo;t go through. Please try again in a moment.
+          {copy.error}
         </p>
       )}
     </form>

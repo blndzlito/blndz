@@ -10,33 +10,29 @@ import Services from "@/components/sections/Services";
 import Social from "@/components/sections/Social";
 import TryOn from "@/components/sections/TryOn";
 import Work from "@/components/sections/Work";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-export default function Home() {
+/** The whole one-page site, in one language. */
+export default function HomePage({ locale }: { locale: Locale }) {
   return (
     <>
-      <Nav />
+      <Nav locale={locale} />
       <GuardScale />
       <main>
-        <Hero />
+        <Hero locale={locale} />
         <Marquee
           className="border-y border-bone/10 bg-ink text-bone"
-          items={[
-            "The next level",
-            "Precision fades",
-            "South Miami",
-            "More than a haircut",
-            "Cut by cut",
-          ]}
+          items={getDictionary(locale).marquee}
         />
-        <Manifesto />
-        <Film />
-        <TryOn />
-        <Services />
-        <Work />
-        <Rewards />
-        <Social />
+        <Manifesto locale={locale} />
+        <Film locale={locale} />
+        <TryOn locale={locale} />
+        <Services locale={locale} />
+        <Work locale={locale} />
+        <Rewards locale={locale} />
+        <Social locale={locale} />
       </main>
-      <Footer />
+      <Footer locale={locale} />
     </>
   );
 }

@@ -28,11 +28,11 @@ const btnTone = {
 
 /** The primary action on every screen: open the Booksy profile. */
 export function BookLink({
-  children = "Book now",
+  children,
   tone = "red",
   className = "",
 }: {
-  children?: ReactNode;
+  children: ReactNode;
   tone?: keyof typeof btnTone;
   className?: string;
 }) {
@@ -87,15 +87,18 @@ export function Eyebrow({
 export function MaybeLink({
   href,
   children,
+  soon,
   className = "",
 }: {
   href: string;
   children: ReactNode;
+  /** Tooltip shown while there is no link yet, e.g. "Link coming soon". */
+  soon: string;
   className?: string;
 }) {
   if (!href) {
     return (
-      <span className={className} title="Link coming soon">
+      <span className={className} title={soon}>
         {children}
       </span>
     );

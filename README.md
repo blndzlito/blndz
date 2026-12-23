@@ -28,14 +28,36 @@ Values marked `TODO` are placeholders and must be replaced before launch:
 | Try-on cuts, their thumbnails and how the AI draws them | `src/lib/tryOnStyles.ts`; thumbnails are 320×400 files in `public/cuts/` |
 | Client reviews | `reviews`: paste real ones in and delete `sample: true` on each |
 
+## Two languages
+
+The site is in English at `/` and in Spanish at `/es/`. Visitors switch with the EN / ES button
+in the header (also in the phone menu and the footer); search engines are told the two pages
+are the same page in two languages.
+
+- **Headings, buttons and messages** are in `src/lib/dictionaries/en.ts` and `es.ts`. The two
+  files have the same keys: change a line in one, change its twin in the other.
+- **Content in `src/lib/site.ts`** (services, gallery titles, reviews, rewards, hours) holds both
+  languages side by side: `{ en: "Cut + Beard", es: "Corte + Barba" }`. A plain `"..."` shows
+  the same words in both, which suits a client's review in their own words.
+- Cut names clients ask for in English (Fade, Taper, Line-Up) are left in English on purpose.
+- The Spanish was written for this launch and has not been read by a native speaker from the
+  shop. Have one read it, above all the SMS consent line (`signup.smsConsent`), which is legal
+  wording.
+- A signup made from the Spanish page is stored with `lang:es`, so replies can match.
+
 ## Where things are
 
 ```
-src/app/                 layout (fonts, SEO, structured data), page, sitemap, robots
-src/components/hero/     the 3D hero: Hero.tsx (type) + HeroField.tsx (three.js scene)
+src/app/(en)/            the English page and its layout ("/")
+src/app/(es)/es/         the Spanish page ("/es/"); its layout is src/app/(es)/layout.tsx
+src/app/                 the 404 page, sitemap, robots, global styles
+src/components/HomePage.tsx  the page itself: every section, in one language
+src/components/hero/     the 3D hero: Hero.tsx (type) + HeroPoles.tsx (three.js barber poles)
 src/components/sections/ one file per page section
 src/components/          nav, signup form, shared buttons
 src/lib/site.ts          all editable content
+src/lib/dictionaries/    fixed wording in English (en.ts) and Spanish (es.ts)
+src/lib/seo.ts           page title, description, share tags, structured data
 src/lib/imageLoader.ts   picks the right photo size for each screen
 scripts/images.mjs       makes the smaller photo copies (npm run images)
 public/r/                those copies; generated, do not edit by hand

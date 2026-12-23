@@ -3,22 +3,25 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { BookLink, ButtonLink } from "@/components/ui";
+import { fill, getDictionary, type Locale } from "@/lib/i18n";
 import { locationLine, site } from "@/lib/site";
 
 // three.js only runs in the browser, and it is the heaviest thing on the
 // page, so it loads as its own chunk once the page is idle: the type, the
 // copy and the booking button are on screen and usable first.
-const HeroField = dynamic(() => import("./HeroField"), { ssr: false });
+const HeroPoles = dynamic(() => import("./HeroPoles"), { ssr: false });
 
 const LETTERS = site.name.split("");
 
-export default function Hero() {
+export default function Hero({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+  const t = dict.hero;
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
 
-  const [showField, setShowField] = useState(false);
+  const [showScene, setShowScene] = useState(false);
   useEffect(() => {
-    const show = () => setShowField(true);
+    const show = () => setShowScene(true);
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(show, { timeout: 2000 });
       return () => window.cancelIdleCallback(id);
@@ -39,10 +42,10 @@ export default function Hero() {
         className="absolute inset-x-0 top-[38%] -z-10 h-[46%] bg-[radial-gradient(60%_60%_at_50%_55%,rgb(227_17_31/0.32),transparent_70%)]"
       />
 
-      {/* Wordmark sits behind the canvas so the tall back rows rise in front of it. */}
+      {/* Wordmark sits behind the canvas so the pole lamps rise in front of it. */}
       <h1 className="pointer-events-none absolute inset-x-0 bottom-[63svh] md:bottom-[59.5svh] flex select-none justify-center font-display text-[min(31vw,42svh)] leading-[0.8] text-bone md:text-[min(27.5vw,42svh)]">
         <span className="sr-only">
-          {site.name} — barber and grooming in {locationLine}
+          {fill(t.srTitle, { name: site.name, place: locationLine })}
         </span>
         <span aria-hidden="true" className="relative flex">
           {LETTERS.map((letter, i) => (
@@ -67,13 +70,13 @@ export default function Hero() {
       <div
         className={`absolute inset-0 transition-opacity duration-[1400ms] ${ready ? "opacity-100" : "opacity-0"}`}
       >
-        {showField && <HeroField onReady={onReady} />}
+        {showScene && <HeroPoles onReady={onReady} />}
       </div>
 
-      {/* Darken the foreground so the copy reads over the stubble. */}
+      {/* Darken the foreground so the copy reads over the poles. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-ink via-ink/75 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-ink via-ink/85 to-transparent"
       />
 
       <div className="shell relative mt-auto pb-8 md:pb-12">
@@ -85,11 +88,10 @@ export default function Hero() {
             <p className="eyebrow mb-5 flex items-center gap-3 text-fog">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-blood" />
               {locationLine}
-              <span className="hidden sm:inline"> · Barber · Grooming · Lifestyle</span>
+              <span className="hidden sm:inline"> · {t.tags}</span>
             </p>
             <p className="max-w-[18ch] font-serif text-[clamp(2rem,4.6vw,4.25rem)] leading-[0.98] text-bone">
-              More than a haircut.{" "}
-              <em className="text-blood">It&rsquo;s an experience.</em>
+              {t.line} <em className="text-blood">{t.lineAccent}</em>
             </p>
           </div>
 
@@ -98,11 +100,11 @@ export default function Hero() {
             style={{ animationDelay: "0.95s" }}
           >
             <p className="eyebrow hidden text-ash md:block">
-              Move your cursor — run the clippers
+              {t.hint}
             </p>
             <div className="flex flex-wrap gap-3">
-              <BookLink />
-              <ButtonLink href="#try-on">Try a look</ButtonLink>
+              <BookLink>{dict.common.bookNow}</BookLink>
+              <ButtonLink href="#try-on">{t.tryLook}</ButtonLink>
             </div>
           </div>
         </div>

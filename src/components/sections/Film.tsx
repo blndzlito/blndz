@@ -4,10 +4,12 @@ import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Eyebrow } from "@/components/ui";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 /** The brand film. Shows the poster frame until someone presses play. */
-export default function Film() {
+export default function Film({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).film;
   const ref = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const hasFilm = Boolean(site.filmUrl);
@@ -24,14 +26,13 @@ export default function Film() {
       <div className="shell">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6 md:mb-12">
           <div>
-            <Eyebrow className="mb-6 text-ash">The film</Eyebrow>
+            <Eyebrow className="mb-6 text-ash">{t.eyebrow}</Eyebrow>
             <h2 className="font-display text-[clamp(2.75rem,7vw,6.5rem)] text-bone">
-              Welcome to <span className="text-blood">the next level.</span>
+              {t.heading} <span className="text-blood">{t.headingAccent}</span>
             </h2>
           </div>
           <p className="max-w-[36ch] text-[0.95rem] leading-relaxed text-ash">
-            The city, the chair, the cut. Twenty-two seconds on where BLNDZ is
-            headed.
+            {t.note}
           </p>
         </div>
 
@@ -71,7 +72,7 @@ export default function Film() {
               <div className="eyebrow absolute inset-x-5 top-5 flex justify-between text-bone/70 md:inset-x-8 md:top-8">
                 <span className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-blood" />
-                  BLNDZ / Welcome film
+                  {t.slate}
                 </span>
                 <span className="hidden sm:inline">00:00:22:00</span>
               </div>
@@ -94,7 +95,7 @@ export default function Film() {
                     </svg>
                   </span>
                   <span className="eyebrow text-bone">
-                    {hasFilm ? "Play the film" : "Premiering soon"}
+                    {hasFilm ? t.play : t.soon}
                   </span>
                 </span>
               </button>

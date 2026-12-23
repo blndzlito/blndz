@@ -4,19 +4,21 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import Reveal from "@/components/Reveal";
 import { BookLink, Eyebrow } from "@/components/ui";
+import { fill, getDictionary, type Dictionary, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { TRY_ON_UPLOAD, tryOnStyles } from "@/lib/tryOnStyles";
 
-/** What the visitor sees when the preview service says no. */
-const PROBLEMS: Record<string, string> = {
-  daily_limit: "That\u2019s your previews for today. Book the look, or come back tomorrow for more.",
-  too_fast: "Easy. Give it a minute, then try again.",
-  busy: "The preview studio is at capacity right now. Try again a little later.",
-  not_configured: "The preview studio is at capacity right now. Try again a little later.",
-  photo_too_large: "That photo didn\u2019t work. Try a clear, front-facing JPG or PNG.",
-  invalid_photo: "That photo didn\u2019t work. Try a clear, front-facing JPG or PNG.",
+type Copy = Dictionary["tryOn"];
+
+/** Which message the visitor sees for each "no" from the preview service. */
+const PROBLEMS: Record<string, keyof Copy["problems"]> = {
+  daily_limit: "daily_limit",
+  too_fast: "too_fast",
+  busy: "busy",
+  not_configured: "busy",
+  photo_too_large: "photo",
+  invalid_photo: "photo",
 };
-const FALLBACK_PROBLEM = "The preview didn\u2019t come through. Try again.";
 
 type Photo = { url: string; upload: Blob };
 
@@ -65,7 +67,8 @@ async function preparePhoto(file: File): Promise<{ display: Blob; upload: Blob }
  * the before/after divider. The preview is made by /api/try-on (the Worker),
  * which sends the photo to an image model and keeps nothing.
  */
-export default function TryOn() {
+export default function TryOn({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).tryOn;
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [style, setStyle] = useState<string>(site.tryOnStyles[0]);
   const [results, setResults] = useState<Record<string, string>>({});
@@ -101,7 +104,7 @@ export default function TryOn() {
       setResults({});
       setPhoto({ url: track(display), upload });
     } catch {
-      setProblem(PROBLEMS.invalid_photo);
+      setProblem(t.problems.photo);
     }
   }
 
@@ -123,7 +126,7 @@ export default function TryOn() {
       const res = await fetch("/api/try-on", { method: "POST", body });
       if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) {
         const reply = (await res.json().catch(() => null)) as { error?: string } | null;
-        setProblem(PROBLEMS[reply?.error ?? ""] ?? FALLBACK_PROBLEM);
+        setProblem(t.problems[PROBLEMS[reply?.error ?? ""] ?? "fallback"]);
         if (reply?.error === "daily_limit") setRemaining(0);
         return;
       }
@@ -133,7 +136,7 @@ export default function TryOn() {
       setResults((current) => ({ ...current, [cut]: url }));
       setSplit(50);
     } catch {
-      setProblem(FALLBACK_PROBLEM);
+      setProblem(t.problems.fallback);
     } finally {
       setWorking(false);
     }
@@ -162,11 +165,11 @@ export default function TryOn() {
 
   const portrait = photo ? (
     // eslint-disable-next-line @next/next/no-img-element -- local blob URL, nothing to optimise
-    <img src={photo.url} alt="Your photo" className="absolute inset-0 size-full object-cover" />
+    <img src={photo.url} alt={t.yourPhoto} className="absolute inset-0 size-full object-cover" />
   ) : (
     <Image
       src={site.media.tryOnSample}
-      alt="Sample portrait used to demonstrate the try-on"
+      alt={t.sampleAlt}
       fill
       sizes="(min-width: 1024px) 480px, 100vw"
       className="object-cover"
@@ -185,16 +188,16 @@ export default function TryOn() {
         <div className="lg:col-start-1 lg:row-start-1">
           <Reveal>
             <Eyebrow className="mb-6 whitespace-nowrap text-ash">
-              AI virtual try-on
-              <span className="border border-blood px-2 py-1 text-blood">Beta</span>
+              {t.eyebrow}
+              <span className="border border-blood px-2 py-1 text-blood">{t.beta}</span>
             </Eyebrow>
             <h2 className="font-display text-[clamp(3rem,8.4vw,8rem)] text-bone">
-              See it before <br />
-              you <span className="font-serif italic normal-case text-blood">sit.</span>
+              {t.heading} <br />
+              {t.headingLead}{" "}
+              <span className="font-serif italic normal-case text-blood">{t.headingAccent}</span>
             </h2>
             <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-fog">
-              Upload a photo, choose a cut and see it on you in seconds. Find
-              the one, then lock in the chair.
+              {t.intro}
             </p>
           </Reveal>
         </div>
@@ -216,14 +219,14 @@ export default function TryOn() {
                     {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL, nothing to optimise */}
                     <img
                       src={result}
-                      alt={`AI preview of you with a ${style}`}
+                      alt={fill(t.resultAlt, { style })}
                       className="absolute inset-0 size-full object-cover"
                     />
                     <span className="eyebrow absolute right-5 top-5 bg-ink/60 px-2 py-1 text-fog backdrop-blur-sm">
-                      AI preview
+                      {t.aiPreview}
                     </span>
                     <div className="absolute inset-x-0 bottom-0 flex flex-col items-end bg-gradient-to-t from-ink/80 to-transparent p-5 pt-16 text-right">
-                      <span className="eyebrow text-blood">After</span>
+                      <span className="eyebrow text-blood">{t.after}</span>
                       <span className="mt-2 font-display text-4xl text-bone">{style}</span>
                     </div>
                   </>
@@ -238,14 +241,10 @@ export default function TryOn() {
                       />
                     )}
                     <div className="absolute inset-0 flex flex-col items-end justify-end p-5 text-right">
-                      <span className="eyebrow text-blood">After</span>
+                      <span className="eyebrow text-blood">{t.after}</span>
                       <span className="mt-2 font-display text-4xl text-bone">{style}</span>
-                      <span className="mt-2 max-w-[22ch] text-xs leading-snug text-fog">
-                        {working
-                          ? "Blending your preview\u2026"
-                          : photo
-                            ? "Hit generate to see it on you."
-                            : "Upload a photo to see it on you."}
+                      <span className="mt-2 max-w-[18ch] text-xs leading-snug text-fog">
+                        {working ? t.blending : photo ? t.hitGenerate : t.uploadToSee}
                       </span>
                     </div>
                   </>
@@ -260,10 +259,10 @@ export default function TryOn() {
                 {portrait}
                 {!photo && (
                   <span className="eyebrow absolute left-5 top-5 bg-ink/60 px-2 py-1 text-fog backdrop-blur-sm">
-                    Sample model
+                    {t.sampleModel}
                   </span>
                 )}
-                <span className="eyebrow absolute bottom-5 left-5 text-bone">Before</span>
+                <span className="eyebrow absolute bottom-5 left-5 text-bone">{t.before}</span>
               </div>
 
               <div
@@ -284,7 +283,7 @@ export default function TryOn() {
                 max={96}
                 value={Math.round(split)}
                 onChange={(e) => setSplit(Number(e.target.value))}
-                aria-label="Before and after divider"
+                aria-label={t.divider}
                 className="sr-only"
               />
             </div>
@@ -295,7 +294,7 @@ export default function TryOn() {
           <Reveal delay={0.1}>
             <ol className="space-y-10 lg:mt-12">
               <li>
-                <p className="eyebrow mb-4 text-ash">Step 1 — Your photo</p>
+                <p className="eyebrow mb-4 text-ash">{t.step1}</p>
                 <label className="group flex cursor-pointer items-center gap-4 border border-dashed border-bone/25 p-5 transition-colors hover:border-bone focus-within:border-bone">
                   <input type="file" accept="image/*" onChange={onFile} disabled={working} className="sr-only" />
                   <span className="grid size-11 shrink-0 place-items-center bg-bone text-ink transition-colors group-hover:bg-blood group-hover:text-bone">
@@ -305,10 +304,10 @@ export default function TryOn() {
                   </span>
                   <span>
                     <span className="block font-medium text-bone">
-                      {photo ? "Photo added. Choose another" : "Upload a front-facing photo"}
+                      {photo ? t.photoAdded : t.uploadPhoto}
                     </span>
                     <span className="mt-0.5 block text-sm text-ash">
-                      Used only to make your preview. We don&rsquo;t keep it.
+                      {t.privacy}
                     </span>
                   </span>
                 </label>
@@ -316,6 +315,7 @@ export default function TryOn() {
 
               <li>
                 <CutPicker
+                  t={t}
                   value={style}
                   onChange={(name) => {
                     setStyle(name);
@@ -325,7 +325,7 @@ export default function TryOn() {
               </li>
 
               <li>
-                <p className="eyebrow mb-4 text-ash">Step 3 — See it, then book it</p>
+                <p className="eyebrow mb-4 text-ash">{t.step3}</p>
                 <div className="flex flex-wrap gap-3">
                   <button
                     type="button"
@@ -337,16 +337,16 @@ export default function TryOn() {
                         : "bg-bone text-ink enabled:hover:bg-blood enabled:hover:text-bone"
                     }`}
                   >
-                    {working ? "Generating\u2026" : result ? "Generate again" : "Generate my preview"}
+                    {working ? t.generating : result ? t.generateAgain : t.generate}
                   </button>
-                  <BookLink>Book the {style}</BookLink>
+                  <BookLink>{fill(t.book, { style })}</BookLink>
                   {result && (
                     <a
                       href={result}
                       download={`blndz-${style.toLowerCase().replace(/\s+/g, "-")}.jpg`}
                       className="inline-flex h-12 items-center px-2 text-sm text-fog underline decoration-bone/30 underline-offset-4 hover:text-bone"
                     >
-                      Save preview
+                      {t.save}
                     </a>
                   )}
                 </div>
@@ -355,10 +355,10 @@ export default function TryOn() {
                   aria-live="polite"
                   className={`mt-4 min-h-5 text-sm ${problem ? "text-blood" : "text-ash"}`}
                 >
-                  {problem ?? (remaining !== null && remaining > 0 && `${remaining} more today.`)}
+                  {problem ?? (remaining !== null && remaining > 0 && fill(t.remaining, { n: remaining }))}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-ash">
-                  {photo ? "AI preview: your barber tailors the real cut." : "Add a photo first."}
+                  {photo ? t.disclaimer : t.addPhotoFirst}
                 </p>
               </li>
             </ol>
@@ -370,7 +370,15 @@ export default function TryOn() {
 }
 
 /** Step 2: one row of cut cards that slides sideways, by swipe, trackpad or the arrows. */
-function CutPicker({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+function CutPicker({
+  t,
+  value,
+  onChange,
+}: {
+  t: Copy;
+  value: string;
+  onChange: (name: string) => void;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -402,11 +410,11 @@ function CutPicker({ value, onChange }: { value: string; onChange: (name: string
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <p className="eyebrow text-ash">Step 2 — Pick a cut</p>
+        <p className="eyebrow text-ash">{t.step2}</p>
         <div className="flex gap-2">
           <button
             type="button"
-            aria-label="Earlier cuts"
+            aria-label={t.earlierCuts}
             disabled={edges.start}
             onClick={() => slide(-1)}
             className={arrow}
@@ -415,7 +423,7 @@ function CutPicker({ value, onChange }: { value: string; onChange: (name: string
           </button>
           <button
             type="button"
-            aria-label="More cuts"
+            aria-label={t.moreCuts}
             disabled={edges.end}
             onClick={() => slide(1)}
             className={arrow}
@@ -428,7 +436,7 @@ function CutPicker({ value, onChange }: { value: string; onChange: (name: string
       <div
         ref={trackRef}
         role="radiogroup"
-        aria-label="Haircut style"
+        aria-label={t.cutStyle}
         className="flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto"
       >
         {tryOnStyles.map(({ name, image }) => {

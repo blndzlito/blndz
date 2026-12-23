@@ -6,6 +6,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  // English and Spanish each have their own root layout (src/app/(en) and
+  // src/app/(es)), so the 404 page is a stand-alone file: global-not-found.tsx.
+  experimental: { globalNotFound: true },
   // Photos are resized ahead of time (npm run images); the loader picks the
   // copy that fits the screen. The widths must match scripts/images.mjs.
   images: {

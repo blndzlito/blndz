@@ -1,9 +1,14 @@
 import Logo from "@/components/Logo";
 import Reveal from "@/components/Reveal";
 import { BookLink, MaybeLink } from "@/components/ui";
+import { fill, getDictionary, localeHome, otherLocale, tr, type Locale } from "@/lib/i18n";
 import { locationLine, site } from "@/lib/site";
 
-export default function Footer() {
+export default function Footer({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+  const t = dict.footer;
+  const other = otherLocale(locale);
+  const provider = site.booking.provider;
   const year = new Date().getFullYear();
   const { street, postalCode, phone, email } = site.contact;
 
@@ -17,20 +22,21 @@ export default function Footer() {
       <div className="shell relative">
         <Reveal>
           <p className="font-serif text-[clamp(1.6rem,3.4vw,3rem)] italic leading-tight text-fog">
-            {site.tagline}
+            {dict.tagline}
           </p>
           <h2 className="mt-4 font-display text-[clamp(4.2rem,18.5vw,19rem)] leading-[0.8] text-bone">
-            The next <br />
-            level<span className="text-blood">.</span>
+            {t.heading} <br />
+            {t.headingEnd}
+            <span className="text-blood">.</span>
           </h2>
           <div className="mt-12 flex flex-wrap gap-3">
-            <BookLink className="!h-16 !px-9 !text-[1.35rem]">Book your chair</BookLink>
+            <BookLink className="!h-16 !px-9 !text-[1.35rem]">{t.cta}</BookLink>
           </div>
         </Reveal>
 
         <div className="mt-24 grid gap-10 border-t border-bone/15 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="eyebrow mb-4 text-ash">Visit</p>
+            <p className="eyebrow mb-4 text-ash">{t.visit}</p>
             <address className="not-italic leading-relaxed text-fog">
               {street && (
                 <>
@@ -43,26 +49,26 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="eyebrow mb-4 text-ash">Hours</p>
+            <p className="eyebrow mb-4 text-ash">{t.hours}</p>
             {site.hours.length ? (
               <dl className="space-y-1 text-fog">
-                {site.hours.map((row) => (
-                  <div key={row.days} className="flex justify-between gap-6">
-                    <dt>{row.days}</dt>
-                    <dd>{row.time}</dd>
+                {site.hours.map((row, i) => (
+                  <div key={i} className="flex justify-between gap-6">
+                    <dt>{tr(row.days, locale)}</dt>
+                    <dd>{tr(row.time, locale)}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
               <p className="leading-relaxed text-fog">
-                By appointment. <br />
-                Live availability on {site.booking.provider}.
+                {t.byAppointment} <br />
+                {fill(t.liveOn, { provider })}
               </p>
             )}
           </div>
 
           <div>
-            <p className="eyebrow mb-4 text-ash">Contact</p>
+            <p className="eyebrow mb-4 text-ash">{t.contact}</p>
             <ul className="space-y-1 text-fog">
               {phone && (
                 <li>
@@ -85,28 +91,28 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="-my-1.5 inline-block py-1.5 hover:text-bone"
                 >
-                  Book on {site.booking.provider}
+                  {fill(t.bookOn, { provider })}
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <p className="eyebrow mb-4 text-ash">Follow</p>
+            <p className="eyebrow mb-4 text-ash">{t.follow}</p>
             <ul className="space-y-1 text-fog">
               <li>
-                <MaybeLink href={site.social.instagram} className="-my-1.5 inline-block py-1.5 hover:text-bone">
+                <MaybeLink href={site.social.instagram} soon={dict.common.linkSoon} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                   Instagram
                 </MaybeLink>
               </li>
               <li>
-                <MaybeLink href={site.social.tiktok} className="-my-1.5 inline-block py-1.5 hover:text-bone">
+                <MaybeLink href={site.social.tiktok} soon={dict.common.linkSoon} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                   TikTok
                 </MaybeLink>
               </li>
               <li>
-                <MaybeLink href={site.social.googleReviews} className="-my-1.5 inline-block py-1.5 hover:text-bone">
-                  Google reviews
+                <MaybeLink href={site.social.googleReviews} soon={dict.common.linkSoon} className="-my-1.5 inline-block py-1.5 hover:text-bone">
+                  {t.googleReviews}
                 </MaybeLink>
               </li>
             </ul>
@@ -118,9 +124,19 @@ export default function Footer() {
             <Logo className="h-5 w-auto text-bone" cutWeight={9} title="" />
             © {year} {site.name}®
           </span>
-          <a href="#top" className="-my-1.5 inline-block py-1.5 hover:text-bone">
-            Back to top ↑
-          </a>
+          <span className="flex items-center gap-6">
+            <a
+              href={localeHome[other]}
+              hrefLang={other}
+              lang={other}
+              className="-my-1.5 inline-block py-1.5 hover:text-bone"
+            >
+              {dict.language.switchToLong}
+            </a>
+            <a href="#top" className="-my-1.5 inline-block py-1.5 hover:text-bone">
+              {t.backToTop}
+            </a>
+          </span>
         </div>
       </div>
     </footer>

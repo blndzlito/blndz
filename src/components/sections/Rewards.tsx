@@ -3,12 +3,14 @@
 import { useRef, type PointerEvent } from "react";
 import Reveal from "@/components/Reveal";
 import SignupForm from "@/components/SignupForm";
+import { fill, getDictionary, tr, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 const STAMPS = 10;
 const FILLED = 6;
 
-export default function Rewards() {
+export default function Rewards({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).rewards;
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Tilt the card toward the pointer. Values go straight to CSS variables so
@@ -43,30 +45,30 @@ export default function Rewards() {
           <Reveal>
             <p className="eyebrow mb-6 flex items-center gap-3 text-ink/80">
               <span aria-hidden="true" className="h-px w-8 bg-ink" />
-              BLNDZ Rewards
+              {t.eyebrow}
             </p>
             <h2 className="font-display text-[clamp(3rem,8vw,7.5rem)]">
-              Loyalty looks <br />
-              <span className="font-serif italic normal-case text-bone">good on you.</span>
+              {t.heading} <br />
+              <span className="font-serif italic normal-case text-bone">{t.headingAccent}</span>
             </h2>
             <p className="mt-8 max-w-[42ch] text-lg leading-relaxed text-ink/85">
-              A member account that keeps score for you. Every completed
-              appointment moves you closer to something.
+              {t.intro}
             </p>
           </Reveal>
 
           <Reveal delay={0.1}>
             <dl className="mt-12 grid gap-x-10 gap-y-8 border-t border-ink/25 pt-10 sm:grid-cols-2">
-              {site.rewards.map((perk) => (
-                <div key={perk.title}>
-                  <dt className="font-display text-3xl">{perk.title}</dt>
-                  <dd className="mt-2 text-[0.95rem] leading-snug text-ink/80">{perk.note}</dd>
+              {site.rewards.map((perk, i) => (
+                <div key={i}>
+                  <dt className="font-display text-3xl">{tr(perk.title, locale)}</dt>
+                  <dd className="mt-2 text-[0.95rem] leading-snug text-ink/80">{tr(perk.note, locale)}</dd>
                 </div>
               ))}
             </dl>
             <div className="mt-12">
-              <p className="eyebrow mb-4 text-ink/80">Launching soon — get in first</p>
-              <SignupForm list="rewards" cta="Join" tone="red" />
+              <p className="eyebrow mb-4 text-ink/80">{t.soon}</p>
+              {/* The language goes with the signup, so replies can match it. */}
+              <SignupForm list="rewards" cta={t.join} tone="red" locale={locale} context={`lang:${locale}`} />
             </div>
           </Reveal>
         </div>
@@ -106,11 +108,11 @@ export default function Rewards() {
                       ®
                     </sup>
                   </span>
-                  <span className="eyebrow text-blood">Member</span>
+                  <span className="eyebrow text-blood">{t.member}</span>
                 </div>
 
                 <div>
-                  <ul aria-label={`${FILLED} of ${STAMPS} visits`} className="mb-5 flex gap-1.5 md:gap-2">
+                  <ul aria-label={fill(t.visits, { filled: FILLED, total: STAMPS })} className="mb-5 flex gap-1.5 md:gap-2">
                     {Array.from({ length: STAMPS }, (_, i) => (
                       <li
                         key={i}
@@ -121,7 +123,7 @@ export default function Rewards() {
                     ))}
                   </ul>
                   <div className="eyebrow flex justify-between text-fog">
-                    <span>Your name here</span>
+                    <span>{t.yourName}</span>
                     <span>{site.city}</span>
                   </div>
                 </div>
