@@ -10,9 +10,6 @@ const CHANNELS = [
   { id: "google", name: "Google", href: site.social.googleReviews },
 ] as const;
 
-// Empty slots shown if the review list in src/lib/site.ts is empty.
-const SLOTS = 3;
-
 function Stars({ className }: { className: string }) {
   return (
     <div aria-hidden="true" className={`flex gap-1 ${className}`}>
@@ -28,7 +25,10 @@ function Stars({ className }: { className: string }) {
 export default function Social({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const t = dict.social;
-  const hasReviews = site.reviews.length > 0;
+  const { rating } = site;
+  // 203 reads as "200+", so the page stays true as new reviews come in.
+  const ratingCount = `${Math.floor(rating.count / 50) * 50}+`;
+  const ratingWords = { value: rating.value, count: ratingCount, source: rating.source };
 
   return (
     <section id="social" className="bg-bone py-20 text-ink md:py-40">
@@ -41,45 +41,62 @@ export default function Social({ locale }: { locale: Locale }) {
           </h2>
         </Reveal>
 
-        <ul className="mt-14 grid gap-3 md:mt-20 md:grid-cols-3">
-          {hasReviews
-            ? site.reviews.map((review, i) => (
-                <li key={i}>
-                  <Reveal delay={i * 0.06} className="h-full">
-                    <figure className="flex h-full flex-col gap-8 border border-ink/15 p-7 md:p-9">
-                      <div className="flex items-center justify-between gap-4">
-                        <Stars className="text-blood" />
-                        {review.sample && (
-                          <span className="eyebrow border border-ink/25 px-2 py-1.5 text-ink/60">
-                            {dict.common.sample}
-                          </span>
-                        )}
-                      </div>
-                      <blockquote className="font-serif text-[1.7rem] leading-[1.15] md:text-[2rem]">
-                        &ldquo;{tr(review.quote, locale)}&rdquo;
-                      </blockquote>
-                      <figcaption className="eyebrow mt-auto flex justify-between gap-4 text-ink/60">
-                        <span>{tr(review.name, locale)}</span>
-                        <span>{review.source}</span>
-                      </figcaption>
-                    </figure>
-                  </Reveal>
-                </li>
-              ))
-            : Array.from({ length: SLOTS }, (_, i) => (
-                <li key={i}>
-                  <Reveal delay={i * 0.06} className="h-full">
-                    <div className="flex h-full min-h-64 flex-col justify-between gap-10 border border-dashed border-ink/25 p-7 md:p-9">
-                      <Stars className="text-ink/25" />
-                      <p className="font-serif text-[1.7rem] italic leading-[1.15] text-ink/35">
-                        {t.reviewPlaceholder}
-                      </p>
-                      <p className="eyebrow text-ink/45">{fill(t.reviewSlot, { n: i + 1 })}</p>
+        <Reveal>
+          <div className="mt-14 grid gap-10 border border-ink/15 p-7 md:mt-20 md:grid-cols-[auto_1fr_auto] md:items-end md:gap-14 md:p-12">
+            <p
+              aria-label={fill(t.ratingLabel, ratingWords)}
+              className="flex items-end gap-4 font-display text-[clamp(7rem,17vw,14rem)] leading-[0.76]"
+            >
+              <span aria-hidden="true">{rating.value}</span>
+              <span aria-hidden="true" className="eyebrow pb-2 text-ink/60">
+                {t.ratingOutOf}
+              </span>
+            </p>
+            <div aria-hidden="true">
+              <Stars className="text-blood [&_svg]:size-7 md:[&_svg]:size-9" />
+              <p className="mt-5 max-w-[16ch] font-serif text-[1.9rem] leading-[1.1] md:text-[2.5rem]">
+                {fill(t.ratingCount, ratingWords)}
+              </p>
+            </div>
+            <a
+              href={rating.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex h-12 items-center justify-center gap-2.5 whitespace-nowrap bg-ink px-6 font-display text-[1.05rem] leading-none tracking-[0.04em] text-bone transition-colors duration-300 hover:bg-blood"
+            >
+              {fill(t.ratingCta, ratingWords)}
+              <Arrow />
+            </a>
+          </div>
+        </Reveal>
+
+        {site.reviews.length > 0 && (
+          <ul className="mt-3 grid gap-3 md:grid-cols-3">
+            {site.reviews.map((review, i) => (
+              <li key={i}>
+                <Reveal delay={i * 0.06} className="h-full">
+                  <figure className="flex h-full flex-col gap-8 border border-ink/15 p-7 md:p-9">
+                    <div className="flex items-center justify-between gap-4">
+                      <Stars className="text-blood" />
+                      {review.sample && (
+                        <span className="eyebrow border border-ink/25 px-2 py-1.5 text-ink/60">
+                          {dict.common.sample}
+                        </span>
+                      )}
                     </div>
-                  </Reveal>
-                </li>
-              ))}
-        </ul>
+                    <blockquote className="font-serif text-[1.7rem] leading-[1.15] md:text-[2rem]">
+                      &ldquo;{tr(review.quote, locale)}&rdquo;
+                    </blockquote>
+                    <figcaption className="eyebrow mt-auto flex justify-between gap-4 text-ink/60">
+                      <span>{tr(review.name, locale)}</span>
+                      <span>{review.source}</span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <ul className="mt-3 grid gap-3 md:grid-cols-3">
           {CHANNELS.map((channel, i) => (

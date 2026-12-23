@@ -2,6 +2,7 @@ import GuardScale from "@/components/GuardScale";
 import Hero from "@/components/hero/Hero";
 import Marquee from "@/components/Marquee";
 import Nav from "@/components/Nav";
+import Clients from "@/components/sections/Clients";
 import Film from "@/components/sections/Film";
 import Footer from "@/components/sections/Footer";
 import Manifesto from "@/components/sections/Manifesto";
@@ -29,6 +30,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
         <TryOn locale={locale} />
         <Services locale={locale} />
         <Work locale={locale} />
+        <Clients locale={locale} />
         <Rewards locale={locale} />
         <Social locale={locale} />
       </main>

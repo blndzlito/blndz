@@ -56,8 +56,7 @@ export const site = {
   country: "US",
 
   booking: {
-    // TODO: replace with the real Booksy profile link.
-    url: "https://booksy.com/",
+    url: "https://litoblndz.booksy.com/k/",
     provider: "Booksy",
   },
 
@@ -68,8 +67,8 @@ export const site = {
     googleReviews: "",
   },
   contact: {
-    street: "",
-    postalCode: "",
+    street: "7441 SW 59 Pl",
+    postalCode: "33143",
     phone: "",
     email: "",
   },
@@ -175,40 +174,21 @@ export const site = {
     { id: "08", title: { en: "Line-up detail", es: "Detalle del line-up" }, category: "Beards", src: "/work/08-line-up-detail.webp", shape: "square", sample: true },
   ] as WorkItem[],
 
-  // TODO: replace with real Google reviews (quote, first name, "Google").
-  // These three are placeholder wording, not real clients, so each card is
-  // tagged "Sample". Delete `sample: true` on every real review you paste in.
-  // A real review can be one plain "..." string: it then shows as the client
-  // wrote it, in both languages.
-  reviews: [
-    {
-      quote: {
-        en: "Sharpest fade I've had in Miami. I walked out feeling like a different person.",
-        es: "El fade más limpio que me han hecho en Miami. Salí sintiéndome otra persona.",
-      },
-      name: { en: "Client name", es: "Nombre del cliente" },
-      source: "Google",
-      sample: true,
-    },
-    {
-      quote: {
-        en: "On time, spotless shop, and he actually listens to what you ask for.",
-        es: "Puntual, un local impecable, y de verdad escucha lo que le pides.",
-      },
-      name: { en: "Client name", es: "Nombre del cliente" },
-      source: "Google",
-      sample: true,
-    },
-    {
-      quote: {
-        en: "Booked in a minute from my phone. The beard line-up alone is worth the trip.",
-        es: "Reservé en un minuto desde el celular. Solo el line-up de la barba ya vale el viaje.",
-      },
-      name: { en: "Client name", es: "Nombre del cliente" },
-      source: "Google",
-      sample: true,
-    },
-  ] as Review[],
+  // The shop's overall rating, read off its Booksy profile on 23 Dec 2026.
+  // Update the two numbers when they change. The count is shown rounded down
+  // (203 shows as "200+"), so it does not need touching often.
+  rating: {
+    value: "4.9",
+    count: 203,
+    source: "Booksy",
+    url: "https://booksy.com/en-us/385351_litoblndz_barber-shop_15889_miami",
+  },
+
+  // Reviews shown as cards under the rating. Paste in the ones the shop wants
+  // to feature, each as { quote: "...", name: "First name", source: "Booksy" }.
+  // A plain "..." quote shows as the client wrote it, in both languages.
+  // While this list is empty, only the rating above is shown.
+  reviews: [] as Review[],
 
   rewards: [
     {

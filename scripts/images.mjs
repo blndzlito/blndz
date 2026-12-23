@@ -1,13 +1,13 @@
 // Makes the smaller copies of every photo that the site serves to phones and
 // laptops. Run `npm run images` after adding or replacing a file in
-// public/img or public/work, then commit what it writes to public/r.
+// public/img, public/work or public/clients, then commit what it writes to public/r.
 import { mkdir, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 // Keep in step with `deviceSizes` in next.config.ts.
 const WIDTHS = [480, 768, 1200, 1920];
-const FOLDERS = ["img", "work"];
+const FOLDERS = ["img", "work", "clients"];
 const root = path.resolve(import.meta.dirname, "../public");
 
 let written = 0;

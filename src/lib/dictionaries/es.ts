@@ -173,6 +173,21 @@ export const es: typeof en = {
     photoSlot: "Espacio para foto",
   },
 
+  clients: {
+    eyebrow: "Galería de clientes",
+    heading: "Recién salidos",
+    headingAccent: "de la silla.",
+    note: "{count} fotos reales de la barbería. Sin modelos, sin filtros, solo el trabajo.",
+    source: "Fotos del portafolio de la barbería en Booksy",
+    showAll: "Ver las {count} fotos",
+    open: "Abrir la foto {n} de {count}",
+    alt: "Trabajo de {name}, foto {n} de {count}",
+    viewer: "Visor de fotos",
+    close: "Cerrar",
+    prev: "Foto anterior",
+    next: "Foto siguiente",
+  },
+
   rewards: {
     eyebrow: "BLNDZ Rewards",
     heading: "La lealtad",
@@ -206,8 +221,10 @@ export const es: typeof en = {
       google: "Lee las reseñas. Deja la tuya.",
     },
     linkSoon: "Enlace próximamente.",
-    reviewPlaceholder: "Aquí va la reseña real de un cliente.",
-    reviewSlot: "Reseña 0{n}",
+    ratingOutOf: "de 5",
+    ratingCount: "{count} reseñas de clientes en {source}",
+    ratingCta: "Lee las reseñas en {source}",
+    ratingLabel: "Calificación de {value} sobre 5 con {count} reseñas de clientes en {source}",
   },
 
   footer: {

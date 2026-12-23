@@ -19,14 +19,14 @@ Values marked `TODO` are placeholders and must be replaced before launch:
 
 | What | Where |
 | --- | --- |
-| Booksy profile link | `booking.url` |
 | Instagram, TikTok, Google reviews links | `social` |
-| Address, phone, email, opening hours | `contact`, `hours` |
+| Phone, email, opening hours (the address is filled in) | `contact`, `hours` |
 | Service names, prices, durations | `services` |
 | Portfolio photos | put files in `public/work/`, set `src` on each `work` item, delete its `sample: true`, run `npm run images` |
 | Brand film | replace `public/film/blndz-film.mp4` (H.264 MP4), or change `filmUrl` |
 | Try-on cuts, their thumbnails and how the AI draws them | `src/lib/tryOnStyles.ts`; thumbnails are 320×400 files in `public/cuts/` |
-| Client reviews | `reviews`: paste real ones in and delete `sample: true` on each |
+| Rating and client reviews | `rating` holds the Booksy score and review count; `reviews` is empty, paste real ones in to show them as cards |
+| Client gallery photos | `public/clients/` and the list in `src/lib/clients.ts`, then run `npm run images` |
 
 ## Two languages
 
@@ -77,16 +77,19 @@ docs/                    the Claude Design prompt
   Paths are set in `site.media` in `src/lib/site.ts`.
 - These images were generated for launch. They are atmosphere, not photos of the
   real shop or of real clients. Replace them with real photography when it exists.
-- **The work** gallery and the reviews currently hold stand-ins: eight generated haircut
-  images and three placeholder reviews. Each one carries a small "Sample" tag on the page so
-  nobody takes it for a real BLNDZ cut or a real client's words. The tag comes from
-  `sample: true` in `src/lib/site.ts`; delete that flag on each item as you replace it with
-  the real thing. Real reviews should be copied word for word from Google.
+- **The work** gallery currently holds stand-ins: eight generated haircut images. Each one
+  carries a small "Sample" tag on the page so nobody takes it for a real BLNDZ cut. The tag
+  comes from `sample: true` in `src/lib/site.ts`; delete that flag on each item as you
+  replace it with the real thing.
+- **The client gallery** holds real photos from the shop's Booksy portfolio, in
+  `public/clients/`, listed in `src/lib/clients.ts`.
+- **Reviews.** The page shows the shop's overall Booksy rating from `rating` in
+  `src/lib/site.ts`. To feature individual reviews, copy them word for word into `reviews`.
 
 ### Adding or replacing a photo
 
-1. Put the file in `public/img/` or `public/work/` (JPG, PNG or WebP, about 1600 px wide).
-2. Point to it in `src/lib/site.ts`.
+1. Put the file in `public/img/`, `public/work/` or `public/clients/` (JPG, PNG or WebP, about 1600 px wide).
+2. Point to it in `src/lib/site.ts` (client gallery photos: `src/lib/clients.ts`).
 3. Run `npm run images`. It writes phone, tablet and desktop sizes to `public/r/`, so a phone
    downloads a small file instead of the full one. Commit those files with the photo.
 

@@ -171,6 +171,21 @@ export const en = {
     photoSlot: "Photo slot",
   },
 
+  clients: {
+    eyebrow: "Client gallery",
+    heading: "Fresh out",
+    headingAccent: "the chair.",
+    note: "{count} real photos from the shop. No models, no filters, just the work.",
+    source: "Photos from the shop's Booksy portfolio",
+    showAll: "Show all {count} photos",
+    open: "Open photo {n} of {count}",
+    alt: "Work by {name}, photo {n} of {count}",
+    viewer: "Photo viewer",
+    close: "Close",
+    prev: "Previous photo",
+    next: "Next photo",
+  },
+
   rewards: {
     eyebrow: "BLNDZ Rewards",
     heading: "Loyalty looks",
@@ -204,8 +219,10 @@ export const en = {
       google: "Read the reviews. Leave yours.",
     },
     linkSoon: "Link coming soon.",
-    reviewPlaceholder: "A real client review goes here.",
-    reviewSlot: "Review slot 0{n}",
+    ratingOutOf: "out of 5",
+    ratingCount: "{count} client reviews on {source}",
+    ratingCta: "Read the reviews on {source}",
+    ratingLabel: "Rated {value} out of 5 from {count} client reviews on {source}",
   },
 
   footer: {
