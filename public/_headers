@@ -4,25 +4,32 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-/_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
+# These rules also apply when a file is not found. Right after a deploy the new
+# page can arrive a moment before its new files, so nothing here may let a
+# browser keep a "not found" answer for long.
 
-# Photos, the logo and the film keep the same file name when they are replaced,
-# so browsers reuse their copy for a day and refresh it in the background.
+# Styles and scripts: the browser keeps its copy but checks it is still current
+# before each use (a quick "unchanged" answer), so a miss heals on the next load.
+/_next/static/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Photos, the logo and the cut thumbnails: reused for five minutes, then checked.
 /img/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300
 
 /r/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300
 
 /clients/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300
 
 /brand/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
-/film/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300
 
 /cuts/*
+  Cache-Control: public, max-age=300
+
+# The film keeps its file name when it is replaced, so browsers reuse their copy
+# for a day and refresh it in the background.
+/film/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
