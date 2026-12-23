@@ -49,8 +49,14 @@ export const metadata: Metadata = {
     title,
     description: site.description,
     locale: "en_US",
+    images: [{ url: site.media.share, width: 1200, height: 630, alt: `${site.name}. ${site.tagline}` }],
   },
-  twitter: { card: "summary_large_image", title, description: site.description },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description: site.description,
+    images: [site.media.share],
+  },
   robots: { index: true, follow: true },
 };
 
@@ -73,6 +79,8 @@ function jsonLd() {
     "@type": "BarberShop",
     name: site.name,
     url: site.url,
+    image: `${site.url}${site.media.share}`,
+    logo: `${site.url}${site.media.logo}`,
     description: site.description,
     slogan: site.tagline,
     areaServed: `${site.city}, ${site.region}`,

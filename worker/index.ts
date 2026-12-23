@@ -4,7 +4,7 @@
  * The site itself is static files in `out/`, served directly by Cloudflare.
  * This script only runs for /api/* (see `run_worker_first` in wrangler.jsonc)
  * and handles one thing: POST /api/subscribe, which stores early-access
- * signups (merch, rewards, try-on) in the LEADS KV namespace.
+ * signups (rewards, try-on) in the LEADS KV namespace.
  */
 
 type KV = { put(key: string, value: string): Promise<void> };
@@ -13,7 +13,7 @@ type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> };
 };
 
-const LISTS = new Set(["merch", "rewards", "try-on"]);
+const LISTS = new Set(["rewards", "try-on"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const json = (body: unknown, status = 200) =>

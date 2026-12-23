@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BookLink } from "@/components/ui";
+import Logo from "@/components/Logo";
 import { site } from "@/lib/site";
 
 export default function Nav() {
@@ -41,10 +42,10 @@ export default function Nav() {
             href="#top"
             aria-label={`${site.name} home`}
             onClick={() => setOpen(false)}
-            className="font-display text-[1.7rem] leading-none text-bone"
+            className="flex items-start text-bone"
           >
-            {site.name}
-            <sup className="ml-0.5 font-sans text-[0.4em] font-medium" style={{ fontStretch: "100%" }}>
+            <Logo className="h-6 w-auto" cutWeight={8} title={site.name} />
+            <sup className="ml-1 text-[0.65rem] font-medium leading-none" aria-hidden="true">
               ®
             </sup>
           </a>

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "motion/react";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
@@ -42,6 +43,7 @@ export default function Film() {
           {playing && hasFilm ? (
             <video
               src={site.filmUrl}
+              poster={site.media.filmPoster}
               controls
               autoPlay
               playsInline
@@ -49,14 +51,21 @@ export default function Film() {
             />
           ) : (
             <>
-              {/* Poster frame: swap for a real still once the film is shot. */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-[radial-gradient(80%_90%_at_72%_40%,rgb(227_17_31/0.42),transparent_62%),linear-gradient(120deg,#0e0e10_10%,#18181b_55%,#070708)]"
+              {/* Poster frame: a mood still. Swap for a real frame once the film is shot. */}
+              <Image
+                src={site.media.filmPoster}
+                alt=""
+                fill
+                sizes="(min-width: 1536px) 1440px, 100vw"
+                className="origin-left scale-[1.12] object-cover"
               />
               <div
                 aria-hidden="true"
-                className="halftone absolute inset-0 text-bone/20 [mask-image:linear-gradient(105deg,transparent_30%,black)]"
+                className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_7_8/0.55),transparent_28%,transparent_70%,rgb(7_7_8/0.7))]"
+              />
+              <div
+                aria-hidden="true"
+                className="halftone absolute inset-0 text-bone/10 [mask-image:linear-gradient(105deg,black,transparent_45%)]"
               />
 
               <div className="eyebrow absolute inset-x-5 top-5 flex justify-between text-bone/70 md:inset-x-8 md:top-8">
@@ -64,9 +73,9 @@ export default function Film() {
                   <span className="size-1.5 rounded-full bg-blood" />
                   BLNDZ / Welcome film
                 </span>
-                <span>00:00:00:00</span>
+                <span className="hidden sm:inline">00:00:00:00</span>
               </div>
-              <div className="eyebrow absolute inset-x-5 bottom-5 flex justify-between text-bone/70 md:inset-x-8 md:bottom-8">
+              <div className="eyebrow absolute inset-x-5 bottom-5 hidden justify-between text-bone/70 sm:flex md:inset-x-8 md:bottom-8">
                 <span>{site.city}</span>
                 <span>2.39 : 1</span>
               </div>
@@ -75,10 +84,11 @@ export default function Film() {
                 type="button"
                 disabled={!hasFilm}
                 onClick={() => setPlaying(true)}
-                className="group absolute inset-0 grid place-items-center disabled:cursor-default"
+                className="group absolute inset-0 flex items-center disabled:cursor-default"
               >
-                <span className="flex flex-col items-center gap-5">
-                  <span className="grid size-20 place-items-center rounded-full border border-bone/40 bg-ink/30 backdrop-blur-sm transition-[transform,background-color,border-color] duration-500 ease-expo group-enabled:group-hover:scale-110 group-enabled:group-hover:border-blood group-enabled:group-hover:bg-blood md:size-28">
+                {/* Sits in the dark half of the frame, clear of the subject. */}
+                <span className="flex w-[46%] flex-col items-center gap-5">
+                  <span className="grid size-14 place-items-center rounded-full sm:size-20 border border-bone/40 bg-ink/30 backdrop-blur-sm transition-[transform,background-color,border-color] duration-500 ease-expo group-enabled:group-hover:scale-110 group-enabled:group-hover:border-blood group-enabled:group-hover:bg-blood md:size-28">
                     <svg viewBox="0 0 24 24" className="ml-1 size-6 fill-bone md:size-8" aria-hidden="true">
                       <path d="M6 4.5v15l13-7.5z" />
                     </svg>

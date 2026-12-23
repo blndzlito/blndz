@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import Reveal from "@/components/Reveal";
 import SignupForm from "@/components/SignupForm";
@@ -56,7 +57,13 @@ export default function TryOn() {
     // eslint-disable-next-line @next/next/no-img-element -- local blob URL, nothing to optimise
     <img src={photo} alt="Your uploaded photo" className="absolute inset-0 size-full object-cover" />
   ) : (
-    <Silhouette />
+    <Image
+      src={site.media.tryOnSample}
+      alt="Sample portrait used to demonstrate the try-on"
+      fill
+      sizes="(min-width: 1024px) 480px, 100vw"
+      className="object-cover"
+    />
   );
 
   return (
@@ -96,6 +103,11 @@ export default function TryOn() {
                 style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
               >
                 {portrait}
+                {!photo && (
+                  <span className="eyebrow absolute left-5 top-5 bg-ink/60 px-2 py-1 text-fog backdrop-blur-sm">
+                    Sample model
+                  </span>
+                )}
                 <span className="eyebrow absolute bottom-5 left-5 text-bone">Before</span>
               </div>
 
@@ -215,31 +227,5 @@ export default function TryOn() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** Neutral stand-in shown until someone uploads a photo. */
-function Silhouette() {
-  return (
-    <div className="absolute inset-0 bg-[linear-gradient(170deg,#2a2a2f,#0e0e10)]">
-      <svg
-        viewBox="0 0 400 500"
-        preserveAspectRatio="xMidYMax slice"
-        aria-hidden="true"
-        className="absolute inset-0 size-full"
-      >
-        <defs>
-          <linearGradient id="bust" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#8c8c95" />
-            <stop offset="1" stopColor="#3a3a40" />
-          </linearGradient>
-        </defs>
-        <path
-          fill="url(#bust)"
-          d="M200 92c-49 0-82 36-82 92 0 26 6 50 18 70 9 15 14 28 14 44v10c0 12-8 21-24 27l-62 24c-28 11-42 33-42 66v75h360v-75c0-33-14-55-42-66l-62-24c-16-6-24-15-24-27v-10c0-16 5-29 14-44 12-20 18-44 18-70 0-56-33-92-84-92Z"
-        />
-      </svg>
-      <div className="halftone absolute inset-0 text-ink/40 [mask-image:linear-gradient(to_top,black,transparent_70%)]" />
-    </div>
   );
 }

@@ -65,13 +65,22 @@ export const site = {
   // TODO: direct .mp4 URL or file under /public (e.g. "/film/welcome.mp4").
   filmUrl: "",
 
+  // Mood imagery, generated for the launch. Swap any path for a real photo of
+  // the shop when you have one (drop the file in public/img).
+  media: {
+    filmPoster: "/img/film-poster.webp",
+    tryOnSample: "/img/try-on-sample.webp",
+    vision: ["/img/tools.webp", "/img/chair.webp", "/img/miami-night.webp"],
+    share: "/og.jpg",
+    logo: "/brand/blndz-wordmark-on-black.png",
+  },
+
   nav: [
     { label: "Vision", href: "#vision" },
     { label: "Try-on", href: "#try-on" },
     { label: "Services", href: "#services" },
     { label: "Work", href: "#work" },
     { label: "Rewards", href: "#rewards" },
-    { label: "Merch", href: "#merch" },
   ],
 
   // TODO: confirm the real menu. Names are placeholders; prices are left
@@ -142,18 +151,11 @@ export const site = {
   // shows clearly-marked empty slots, never invented quotes.
   reviews: [] as Review[],
 
-  merch: [
-    { name: "Premium tees", kind: "tee" },
-    { name: "Hats + accessories", kind: "cap" },
-    { name: "Grooming products", kind: "bottle" },
-    { name: "Limited editions", kind: "box" },
-  ] as { name: string; kind: "tee" | "cap" | "bottle" | "box" }[],
-
   rewards: [
     { title: "Earn every visit", note: "Completed appointments add up to rewards." },
     { title: "Birthday reward", note: "Something from us, every year." },
     { title: "Refer a friend", note: "Bring someone in, you both get looked after." },
-    { title: "Members first", note: "Exclusive offers and early access to drops." },
+    { title: "Members first", note: "Exclusive offers and news before anyone else." },
   ],
 };
 

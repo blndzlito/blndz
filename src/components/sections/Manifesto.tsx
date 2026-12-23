@@ -1,9 +1,11 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import Image from "next/image";
 import { useRef } from "react";
 import Reveal from "@/components/Reveal";
 import { Eyebrow } from "@/components/ui";
+import { site } from "@/lib/site";
 
 const STATEMENT =
   "BLNDZ is not another barbershop. It is precision you can feel, confidence you can see, and a standard you come back for. Built in South Miami. Made for whoever you are becoming.";
@@ -14,14 +16,17 @@ const ACCENT = new Set(["precision", "confidence", "becoming."]);
 const PILLARS = [
   {
     title: "Precision",
+    alt: "Clippers, a steel comb, a straight razor and a row of guards on black slate",
     note: "Every blend is deliberate. Nothing leaves the chair until the detail is right.",
   },
   {
     title: "Individuality",
+    alt: "A single black leather barber chair in front of a mirror edged in red light",
     note: "No templates. The cut is built around your head, your hair and your life.",
   },
   {
     title: "Transformation",
+    alt: "A palm-lined street at night, red lights reflecting on wet asphalt",
     note: "You walk out different. That feeling is the product.",
   },
 ];
@@ -81,11 +86,23 @@ export default function Manifesto() {
           })}
         </p>
 
-        <div className="mt-20 grid gap-px bg-bone/10 md:mt-32 md:grid-cols-3">
+        <div className="mt-20 grid gap-12 md:mt-32 md:grid-cols-3 md:gap-8">
           {PILLARS.map((pillar, i) => (
-            <Reveal key={pillar.title} delay={i * 0.08} className="bg-ink">
-              <div className="h-full py-8 md:px-8 md:py-10 md:first:pl-0">
-                <h3 className="font-display text-4xl text-bone md:text-5xl">
+            <Reveal key={pillar.title} delay={i * 0.08}>
+              <div className="group h-full">
+                <div className="relative mb-7 aspect-[16/11] overflow-hidden bg-coal md:aspect-[4/5]">
+                  <Image
+                    src={site.media.vision[i]}
+                    alt={pillar.alt}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-cover grayscale-[0.35] transition-[transform,filter] duration-[1.2s] ease-expo group-hover:scale-[1.04] group-hover:grayscale-0"
+                  />
+                  <span className="eyebrow absolute left-4 top-4 text-bone/80">
+                    0{i + 1}
+                  </span>
+                </div>
+                <h3 className="font-display text-4xl text-bone md:text-[clamp(1.5rem,3.3vw,3rem)]">
                   {pillar.title}
                 </h3>
                 <p className="mt-4 max-w-[34ch] text-[0.95rem] leading-relaxed text-ash">

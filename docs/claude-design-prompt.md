@@ -21,7 +21,7 @@ Design a high-fidelity website for **BLNDZ®**, a premium barber and grooming br
 **The hero.** Full-viewport, black. The BLNDZ® wordmark is enormous, almost edge to edge. In front of its lower edge sits a 3D field of thousands of fine vertical strands, tall at the back and tapering to stubble at the front (a fade, seen as a landscape). The visitor's cursor acts as clippers: it cuts a path through the field that glows red at the edges and slowly grows back. Bottom left: the tagline in large serif with the second sentence in red italic. Bottom right: "Book now" (red) and "Try a look" (outlined). Show the resting state and the mid-cut state.
 
 **Sections, in order.**
-1. Navigation: slim floating bar, wordmark left, six links, red "Book now" always visible. Full-screen menu on mobile.
+1. Navigation: slim floating bar, wordmark left, five links, red "Book now" always visible. Full-screen menu on mobile.
 2. Hero (above).
 3. Ticker: one line of oversized display type scrolling sideways.
 4. Vision: a short manifesto in huge display type, then three pillars: Precision, Individuality, Transformation.
@@ -29,10 +29,9 @@ Design a high-fidelity website for **BLNDZ®**, a premium barber and grooming br
 6. AI virtual try-on: the flagship feature. Three steps: upload a photo, pick a cut (Low Fade, Mid Fade, High Skin Fade, Taper, Textured Crop, Buzz Cut, Curly Top, Slick Back), then a draggable before/after comparison, ending in "Book this look". Design the empty state, the photo-uploaded state, the generating state and the result state.
 7. Services and booking: on warm white for contrast. A list of services as large type rows (name, one-line description, price, duration) that invert on hover. Booking happens on Booksy, so every row and the main button lead there.
 8. Portfolio: filter chips (All, Fades, Tapers, Beards, Designs, Transformations) over an irregular grid mixing tall, wide and square tiles. Photos are black and white and turn to colour on hover. Include a before/after tile and a video/reel tile.
-9. Rewards: the one full-bleed red section. A black membership card tilted in 3D with a ten-visit stamp track, plus four perks: earn every visit, birthday reward, refer a friend, members first. Email signup.
-10. Merch, coming soon: "Drop 001". Four product placeholders (tees, hats, grooming products, limited editions) drawn as line art, not fake product photos. Email signup for early access with an optional SMS opt-in checkbox and compliant consent copy.
-11. Reviews and social: Google reviews as large serif pull quotes, then three big tiles for Instagram, TikTok and Google.
-12. Footer: "The next level." set as large as the hero wordmark, a large "Book your chair" button, then address, hours, contact and social in four small columns.
+9. Rewards: the one full-bleed red section. A black membership card tilted in 3D with a ten-visit stamp track, plus four perks: earn every visit, birthday reward, refer a friend, members first. Email signup with an optional SMS opt-in checkbox and compliant consent copy.
+10. Reviews and social: Google reviews as large serif pull quotes, then three big tiles for Instagram, TikTok and Google.
+11. Footer: "The next level." set as large as the hero wordmark, a large "Book your chair" button, then address, hours, contact and social in four small columns.
 
 **Also design these two screens**, in the same system, for a later phase:
 - Member account: points balance, visit history, available rewards, referral link, birthday reward.

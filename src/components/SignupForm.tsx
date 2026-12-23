@@ -16,7 +16,7 @@ export default function SignupForm({
   context,
 }: {
   /** Which list this signup belongs to. */
-  list: "merch" | "rewards" | "try-on";
+  list: "rewards" | "try-on";
   cta: string;
   /** "dark" sits on black, "light" on bone, "red" on the red section. */
   tone?: "dark" | "light" | "red";

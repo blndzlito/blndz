@@ -1,3 +1,4 @@
+import Logo from "@/components/Logo";
 import Reveal from "@/components/Reveal";
 import { BookLink, MaybeLink } from "@/components/ui";
 import { locationLine, site } from "@/lib/site";
@@ -112,8 +113,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="eyebrow flex flex-wrap justify-between gap-4 border-t border-bone/15 py-6 text-ash">
-          <span>
+        <div className="eyebrow flex flex-wrap items-center justify-between gap-4 border-t border-bone/15 py-6 text-ash">
+          <span className="flex items-center gap-4">
+            <Logo className="h-5 w-auto text-bone" cutWeight={9} title="" />
             © {year} {site.name}®
           </span>
           <a href="#top" className="hover:text-bone">

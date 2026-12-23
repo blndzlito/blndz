@@ -41,6 +41,18 @@ public/_headers          security and caching headers
 docs/                    the Claude Design prompt
 ```
 
+## Brand assets and imagery
+
+- `public/brand/` holds the logo: `blndz-wordmark.svg` (light, for dark backgrounds),
+  `blndz-wordmark-dark.svg` (for light backgrounds), `blndz-wordmark-on-black.svg/.png`
+  and the `blndz-monogram` mark used for the favicon and home-screen icon.
+  The site draws the wordmark from `src/components/Logo.tsx`.
+- `public/img/` holds the mood imagery and `public/og.jpg` is the link-preview image.
+  Paths are set in `site.media` in `src/lib/site.ts`.
+- These images were generated for launch. They are atmosphere, not photos of the
+  real shop or of real client work. Replace them with real photography when it
+  exists, and keep **The work** gallery for genuine cuts only.
+
 ## Deploy to Cloudflare
 
 The site deploys as a Cloudflare Worker with static assets, configured in
@@ -62,7 +74,7 @@ npm run preview
 
 ### Email signups
 
-The merch, rewards and try-on forms post to `/api/subscribe`, which saves each signup to a
+The rewards and try-on forms post to `/api/subscribe`, which saves each signup to a
 Cloudflare KV namespace bound as `LEADS`. The namespace is created automatically on the first
 deploy. To read the signups: **Storage & Databases → KV →** the namespace attached to `blndz`.
 

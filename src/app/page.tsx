@@ -5,7 +5,6 @@ import Nav from "@/components/Nav";
 import Film from "@/components/sections/Film";
 import Footer from "@/components/sections/Footer";
 import Manifesto from "@/components/sections/Manifesto";
-import Merch from "@/components/sections/Merch";
 import Rewards from "@/components/sections/Rewards";
 import Services from "@/components/sections/Services";
 import Social from "@/components/sections/Social";
@@ -35,7 +34,6 @@ export default function Home() {
         <Services />
         <Work />
         <Rewards />
-        <Merch />
         <Social />
       </main>
       <Footer />
