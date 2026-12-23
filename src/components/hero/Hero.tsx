@@ -1,12 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BookLink, ButtonLink } from "@/components/ui";
 import { locationLine, site } from "@/lib/site";
 
 // three.js only runs in the browser, and it is the heaviest thing on the
-// page, so it loads as its own chunk after the type is already on screen.
+// page, so it loads as its own chunk once the page is idle: the type, the
+// copy and the booking button are on screen and usable first.
 const HeroField = dynamic(() => import("./HeroField"), { ssr: false });
 
 const LETTERS = site.name.split("");
@@ -14,6 +15,18 @@ const LETTERS = site.name.split("");
 export default function Hero() {
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
+
+  const [showField, setShowField] = useState(false);
+  useEffect(() => {
+    const show = () => setShowField(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(show, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    // Safari has no requestIdleCallback.
+    const id = setTimeout(show, 400);
+    return () => clearTimeout(id);
+  }, []);
 
   return (
     <section
@@ -54,7 +67,7 @@ export default function Hero() {
       <div
         className={`absolute inset-0 transition-opacity duration-[1400ms] ${ready ? "opacity-100" : "opacity-0"}`}
       >
-        <HeroField onReady={onReady} />
+        {showField && <HeroField onReady={onReady} />}
       </div>
 
       {/* Darken the foreground so the copy reads over the stubble. */}

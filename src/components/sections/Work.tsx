@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import { useState } from "react";
 import Reveal from "@/components/Reveal";
 import { Eyebrow, MaybeLink } from "@/components/ui";
@@ -10,9 +11,16 @@ const FILTERS = ["All", ...workCategories] as const;
 type Filter = (typeof FILTERS)[number];
 
 const SHAPE: Record<WorkItem["shape"], string> = {
-  tall: "row-span-2 aspect-[3/4] md:aspect-auto",
-  wide: "aspect-[4/3] md:col-span-2 md:aspect-auto",
-  square: "aspect-square md:aspect-auto",
+  tall: "row-span-2",
+  wide: "col-span-2",
+  square: "",
+};
+
+// How wide each tile is on screen, so the browser picks the right photo size.
+const SIZES: Record<WorkItem["shape"], string> = {
+  tall: "(min-width: 768px) 25vw, 50vw",
+  wide: "(min-width: 768px) 50vw, 100vw",
+  square: "(min-width: 768px) 25vw, 50vw",
 };
 
 export default function Work() {
@@ -22,7 +30,7 @@ export default function Work() {
   );
 
   return (
-    <section id="work" className="bg-ink py-28 md:py-40">
+    <section id="work" className="bg-ink py-20 md:py-40">
       <div className="shell">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-8">
@@ -69,7 +77,7 @@ export default function Work() {
 
         <motion.ul
           layout
-          className="mt-10 grid grid-flow-dense grid-cols-2 gap-2 md:auto-rows-[19rem] md:grid-cols-4 md:gap-3"
+          className="mt-10 grid grid-flow-dense auto-rows-[46vw] grid-cols-2 gap-2 md:auto-rows-[19rem] md:grid-cols-4 md:gap-3"
         >
           <AnimatePresence mode="popLayout">
             {items.map((item) => (
@@ -96,13 +104,20 @@ function Tile({ item }: { item: WorkItem }) {
   return (
     <figure className="absolute inset-0">
       {item.src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- static export, images are served as-is
-        <img
-          src={item.src}
-          alt={`${item.title} by BLNDZ`}
-          loading="lazy"
-          className="absolute inset-0 size-full object-cover grayscale transition-[filter,transform] duration-700 ease-expo group-hover:scale-105 group-hover:grayscale-0"
-        />
+        <>
+          <Image
+            src={item.src}
+            alt={item.sample ? `${item.title}, sample image` : `${item.title} by BLNDZ`}
+            fill
+            sizes={SIZES[item.shape]}
+            className="work-photo object-cover transition-[filter,transform] duration-700 ease-expo group-hover:scale-105"
+          />
+          {item.sample && (
+            <span className="eyebrow absolute left-2 top-2 border border-bone/25 bg-ink/60 px-1.5 py-1 text-bone/80 md:left-4 md:top-4 md:px-2 md:py-1.5">
+              Sample
+            </span>
+          )}
+        </>
       ) : (
         // Placeholder tile until a real photo is added in src/lib/site.ts.
         <div aria-hidden="true" className="absolute inset-0">
@@ -116,9 +131,9 @@ function Tile({ item }: { item: WorkItem }) {
           </span>
         </div>
       )}
-      <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink/85 to-transparent p-4 pt-16">
-        <span className="font-display text-2xl text-bone md:text-3xl">{item.title}</span>
-        <span className="eyebrow shrink-0 pb-1 text-blood">{item.category}</span>
+      <figcaption className="absolute inset-x-0 bottom-0 flex flex-col-reverse gap-1.5 bg-gradient-to-t from-ink/85 to-transparent p-3 pt-14 md:flex-row md:items-end md:justify-between md:gap-3 md:p-4 md:pt-16">
+        <span className="font-display text-xl text-bone md:text-3xl">{item.title}</span>
+        <span className="eyebrow shrink-0 text-blood md:pb-1">{item.category}</span>
       </figcaption>
     </figure>
   );

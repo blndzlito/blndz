@@ -21,9 +21,17 @@ export type WorkItem = {
   src: string;
   /** Grid footprint. */
   shape: "tall" | "wide" | "square";
+  /** True for a stand-in image: the tile is tagged "Sample". Remove it once the photo is a real BLNDZ cut. */
+  sample?: boolean;
 };
 
-export type Review = { quote: string; name: string; source: string };
+export type Review = {
+  quote: string;
+  name: string;
+  source: string;
+  /** True for placeholder wording: the card is tagged "Sample". Remove it on a real review. */
+  sample?: boolean;
+};
 
 export const workCategories = [
   "Fades",
@@ -72,7 +80,7 @@ export const site = {
   media: {
     filmPoster: "/img/film-poster.webp",
     tryOnSample: "/img/try-on-sample.webp",
-    vision: ["/img/tools.webp", "/img/chair.webp", "/img/miami-night.webp"],
+    vision: ["/img/tools.webp", "/img/chair.webp", "/img/transformation.webp"],
     share: "/og.jpg",
     logo: "/brand/blndz-wordmark-on-black.png",
   },
@@ -131,19 +139,42 @@ export const site = {
 
   // TODO: add real photos to /public/work and set `src`.
   work: [
-    { id: "01", title: "Low skin fade", category: "Fades", src: "", shape: "tall" },
-    { id: "02", title: "Classic taper", category: "Tapers", src: "", shape: "square" },
-    { id: "03", title: "Beard sculpt", category: "Beards", src: "", shape: "square" },
-    { id: "04", title: "Freestyle design", category: "Designs", src: "", shape: "wide" },
-    { id: "05", title: "Before / after", category: "Transformations", src: "", shape: "tall" },
-    { id: "06", title: "Mid fade + crop", category: "Fades", src: "", shape: "square" },
-    { id: "07", title: "Low taper", category: "Tapers", src: "", shape: "wide" },
-    { id: "08", title: "Line-up detail", category: "Beards", src: "", shape: "square" },
+    // These eight are generated stand-ins, not BLNDZ clients. For each real
+    // photo: drop it in public/work, point `src` at it, delete `sample: true`,
+    // then run `npm run images`.
+    { id: "01", title: "Low skin fade", category: "Fades", src: "/work/01-low-skin-fade.webp", shape: "tall", sample: true },
+    { id: "02", title: "Classic taper", category: "Tapers", src: "/work/02-classic-taper.webp", shape: "square", sample: true },
+    { id: "03", title: "Beard sculpt", category: "Beards", src: "/work/03-beard-sculpt.webp", shape: "square", sample: true },
+    { id: "04", title: "Freestyle design", category: "Designs", src: "/work/04-freestyle-design.webp", shape: "wide", sample: true },
+    { id: "05", title: "Before / after", category: "Transformations", src: "/work/05-before-after.webp", shape: "tall", sample: true },
+    { id: "06", title: "Mid fade + crop", category: "Fades", src: "/work/06-mid-fade-crop.webp", shape: "square", sample: true },
+    { id: "07", title: "Low taper", category: "Tapers", src: "/work/07-low-taper.webp", shape: "wide", sample: true },
+    { id: "08", title: "Line-up detail", category: "Beards", src: "/work/08-line-up-detail.webp", shape: "square", sample: true },
   ] as WorkItem[],
 
-  // TODO: paste real Google reviews here. While this is empty the section
-  // shows clearly-marked empty slots, never invented quotes.
-  reviews: [] as Review[],
+  // TODO: replace with real Google reviews (quote, first name, "Google").
+  // These three are placeholder wording, not real clients, so each card is
+  // tagged "Sample". Delete `sample: true` on every real review you paste in.
+  reviews: [
+    {
+      quote: "Sharpest fade I've had in Miami. I walked out feeling like a different person.",
+      name: "Client name",
+      source: "Google",
+      sample: true,
+    },
+    {
+      quote: "On time, spotless shop, and he actually listens to what you ask for.",
+      name: "Client name",
+      source: "Google",
+      sample: true,
+    },
+    {
+      quote: "Booked in a minute from my phone. The beard line-up alone is worth the trip.",
+      name: "Client name",
+      source: "Google",
+      sample: true,
+    },
+  ] as Review[],
 
   rewards: [
     { title: "Earn every visit", note: "Completed appointments add up to rewards." },

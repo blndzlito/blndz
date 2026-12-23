@@ -23,7 +23,11 @@ export default function Logo({
   title?: string;
 }) {
   return (
-    <svg viewBox={`${X} ${Y} ${W} ${H}`} role="img" aria-label={title} className={className}>
+    <svg
+      viewBox={`${X} ${Y} ${W} ${H}`}
+      className={className}
+      {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
+    >
       {/* Above the cut. Nested viewports do the clipping, so no ids are needed. */}
       <svg x={X} y={Y} width={W} height={CUT - Y} viewBox={`${X} ${Y} ${W} ${CUT - Y}`}>
         <path d={LETTERS} fill="currentColor" />

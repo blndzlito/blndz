@@ -118,12 +118,15 @@ export default function HeroField({ onReady }: { onReady?: () => void }) {
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        // Phones already render above 1x, where smoothing costs more than it shows.
+        antialias: !compact,
         alpha: true,
-        powerPreference: "high-performance",
+        // Without a real graphics chip the browser would draw every strand on
+        // the CPU and freeze the page, so skip the field on those devices.
+        failIfMajorPerformanceCaveat: true,
       });
     } catch {
-      // No WebGL: the hero still works as type on black.
+      // No usable WebGL: the hero still works as type on black.
       onReady?.();
       return;
     }

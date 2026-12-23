@@ -20,7 +20,7 @@ const btnBase =
   "group inline-flex items-center justify-center gap-2.5 px-6 h-12 font-display text-[1.05rem] tracking-[0.04em] leading-none whitespace-nowrap transition-colors duration-300";
 
 const btnTone = {
-  red: "bg-blood text-bone hover:bg-bone hover:text-ink",
+  red: "bg-blood text-white hover:bg-bone hover:text-ink",
   ghost: "border border-bone/25 text-bone hover:border-bone hover:bg-bone hover:text-ink",
   ink: "bg-ink text-bone hover:bg-blood",
   inkGhost: "border border-ink/25 text-ink hover:bg-ink hover:text-bone",

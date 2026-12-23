@@ -8,7 +8,7 @@ export default function Footer() {
   const { street, postalCode, phone, email } = site.contact;
 
   return (
-    <footer className="relative overflow-hidden bg-ink pt-28 md:pt-40">
+    <footer className="relative overflow-hidden bg-ink pt-20 md:pt-40">
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(70%_80%_at_50%_100%,rgb(227_17_31/0.3),transparent_70%)]"
@@ -66,14 +66,14 @@ export default function Footer() {
             <ul className="space-y-1 text-fog">
               {phone && (
                 <li>
-                  <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="hover:text-bone">
+                  <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                     {phone}
                   </a>
                 </li>
               )}
               {email && (
                 <li>
-                  <a href={`mailto:${email}`} className="hover:text-bone">
+                  <a href={`mailto:${email}`} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                     {email}
                   </a>
                 </li>
@@ -83,7 +83,7 @@ export default function Footer() {
                   href={site.booking.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-bone"
+                  className="-my-1.5 inline-block py-1.5 hover:text-bone"
                 >
                   Book on {site.booking.provider}
                 </a>
@@ -95,17 +95,17 @@ export default function Footer() {
             <p className="eyebrow mb-4 text-ash">Follow</p>
             <ul className="space-y-1 text-fog">
               <li>
-                <MaybeLink href={site.social.instagram} className="hover:text-bone">
+                <MaybeLink href={site.social.instagram} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                   Instagram
                 </MaybeLink>
               </li>
               <li>
-                <MaybeLink href={site.social.tiktok} className="hover:text-bone">
+                <MaybeLink href={site.social.tiktok} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                   TikTok
                 </MaybeLink>
               </li>
               <li>
-                <MaybeLink href={site.social.googleReviews} className="hover:text-bone">
+                <MaybeLink href={site.social.googleReviews} className="-my-1.5 inline-block py-1.5 hover:text-bone">
                   Google reviews
                 </MaybeLink>
               </li>
@@ -118,7 +118,7 @@ export default function Footer() {
             <Logo className="h-5 w-auto text-bone" cutWeight={9} title="" />
             © {year} {site.name}®
           </span>
-          <a href="#top" className="hover:text-bone">
+          <a href="#top" className="-my-1.5 inline-block py-1.5 hover:text-bone">
             Back to top ↑
           </a>
         </div>

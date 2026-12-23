@@ -101,6 +101,13 @@ html {
   scroll-padding-top: 5rem;
 }
 
+/* Touch screens scroll natively (see SmoothScroll), so menu links glide here. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--color-ink);
   color: var(--color-bone);
@@ -131,6 +138,14 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Blending a full-screen layer on every scrolled frame is heavy for a phone. */
+@media (pointer: coarse) {
+  body::after {
+    mix-blend-mode: normal;
+    opacity: 0.035;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -138,5 +153,16 @@ body::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Portfolio photos sit in black and white and turn to colour under the cursor.
+   Touch screens have no hover, so they show the colour straight away. */
+@media (hover: hover) {
+  .work-photo {
+    filter: grayscale(1);
+  }
+  .group:hover .work-photo {
+    filter: grayscale(0);
   }
 }

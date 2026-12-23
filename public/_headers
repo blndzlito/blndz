@@ -6,3 +6,20 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Photos, the logo and the film keep the same file name when they are replaced,
+# so browsers reuse their copy for a day and refresh it in the background.
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/r/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/work/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/film/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

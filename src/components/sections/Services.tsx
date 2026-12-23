@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export default function Services() {
   return (
-    <section id="services" className="bg-bone py-28 text-ink md:py-40">
+    <section id="services" className="bg-bone py-20 text-ink md:py-40">
       <div className="shell">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-20">
           <Reveal className="lg:sticky lg:top-28 lg:self-start">

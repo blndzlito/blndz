@@ -26,7 +26,7 @@ const PILLARS = [
   },
   {
     title: "Transformation",
-    alt: "A palm-lined street at night, red lights reflecting on wet asphalt",
+    alt: "A client in the barber chair checking his fresh fade in a mirror edged in red light",
     note: "You walk out different. That feeling is the product.",
   },
 ];
@@ -54,7 +54,7 @@ function Word({
 }
 
 export default function Manifesto() {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLHeadingElement>(null);
   // The statement lights up word by word as it crosses the viewport.
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -63,11 +63,11 @@ export default function Manifesto() {
   const words = STATEMENT.split(" ");
 
   return (
-    <section id="vision" className="relative bg-ink py-28 md:py-44">
+    <section id="vision" className="relative bg-ink py-20 md:py-44">
       <div className="shell">
         <Eyebrow className="mb-10 text-ash md:mb-14">The vision</Eyebrow>
 
-        <p
+        <h2
           ref={ref}
           className="max-w-[22ch] font-display text-[clamp(2.6rem,7.4vw,7.5rem)] text-bone"
         >
@@ -84,7 +84,7 @@ export default function Manifesto() {
               </Word>
             );
           })}
-        </p>
+        </h2>
 
         <div className="mt-20 grid gap-12 md:mt-32 md:grid-cols-3 md:gap-8">
           {PILLARS.map((pillar, i) => (

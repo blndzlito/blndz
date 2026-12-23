@@ -20,7 +20,7 @@ export default function Film() {
   const scale = useTransform(scrollYProgress, [0, 1], [0.82, 1]);
 
   return (
-    <section id="film" className="bg-ink pb-28 md:pb-44">
+    <section id="film" className="bg-ink pb-20 md:pb-44">
       <div className="shell">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6 md:mb-12">
           <div>

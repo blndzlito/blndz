@@ -108,6 +108,12 @@ export default function TryOn() {
   async function generate() {
     if (!photo || working) return;
     const cut = style;
+    // On a phone the preview sits above this button, so bring it back into view.
+    const frame = frameRef.current;
+    if (frame) {
+      const box = frame.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) frame.scrollIntoView({ block: "center" });
+    }
     setWorking(true);
     setProblem(null);
     try {
@@ -168,14 +174,32 @@ export default function TryOn() {
   );
 
   return (
-    <section id="try-on" className="relative overflow-hidden bg-coal py-28 md:py-40">
+    <section id="try-on" className="relative overflow-hidden bg-coal py-20 md:py-40">
       <div
         aria-hidden="true"
         className="halftone absolute inset-x-0 top-0 h-40 text-blood/40 [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
 
-      <div className="shell relative grid gap-14 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-20">
-        <div className="lg:order-2">
+      <div className="shell relative grid gap-y-10 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-x-20 lg:gap-y-0">
+        {/* On a phone the order is heading, preview, steps; on a wide screen the preview sits beside both. */}
+        <div className="lg:col-start-1 lg:row-start-1">
+          <Reveal>
+            <Eyebrow className="mb-6 whitespace-nowrap text-ash">
+              AI virtual try-on
+              <span className="border border-blood px-2 py-1 text-blood">Beta</span>
+            </Eyebrow>
+            <h2 className="font-display text-[clamp(3rem,8.4vw,8rem)] text-bone">
+              See it before <br />
+              you <span className="font-serif italic normal-case text-blood">sit.</span>
+            </h2>
+            <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-fog">
+              Upload a photo, choose a cut and see it on you in seconds. Find
+              the one, then lock in the chair.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Reveal>
             <div
               ref={frameRef}
@@ -267,24 +291,9 @@ export default function TryOn() {
           </Reveal>
         </div>
 
-        <div className="lg:order-1">
-          <Reveal>
-            <Eyebrow className="mb-6 whitespace-nowrap text-ash">
-              AI virtual try-on
-              <span className="border border-blood px-2 py-1 text-blood">Beta</span>
-            </Eyebrow>
-            <h2 className="font-display text-[clamp(3rem,8.4vw,8rem)] text-bone">
-              See it before <br />
-              you <span className="font-serif italic normal-case text-blood">sit.</span>
-            </h2>
-            <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-fog">
-              Upload a photo, choose a cut and see it on you in seconds. Find
-              the one, then lock in the chair.
-            </p>
-          </Reveal>
-
+        <div className="lg:col-start-1 lg:row-start-2">
           <Reveal delay={0.1}>
-            <ol className="mt-12 space-y-10">
+            <ol className="space-y-10 lg:mt-12">
               <li>
                 <p className="eyebrow mb-4 text-ash">Step 1 — Your photo</p>
                 <label className="group flex cursor-pointer items-center gap-4 border border-dashed border-bone/25 p-5 transition-colors hover:border-bone focus-within:border-bone">

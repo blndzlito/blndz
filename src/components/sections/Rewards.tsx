@@ -32,7 +32,7 @@ export default function Rewards() {
   }
 
   return (
-    <section id="rewards" className="relative overflow-hidden bg-blood py-28 text-ink md:py-40">
+    <section id="rewards" className="relative overflow-hidden bg-blood py-20 text-ink md:py-40">
       <div
         aria-hidden="true"
         className="halftone absolute inset-y-0 right-0 w-2/3 text-ink/25 [mask-image:linear-gradient(to_left,black,transparent)]"

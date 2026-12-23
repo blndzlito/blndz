@@ -8,14 +8,26 @@ const CHANNELS = [
   { name: "Google", note: "Read the reviews. Leave yours.", href: site.social.googleReviews },
 ];
 
-// Empty slots shown until real reviews are pasted into src/lib/site.ts.
+// Empty slots shown if the review list in src/lib/site.ts is empty.
 const SLOTS = 3;
+
+function Stars({ className }: { className: string }) {
+  return (
+    <div aria-hidden="true" className={`flex gap-1 ${className}`}>
+      {Array.from({ length: 5 }, (_, s) => (
+        <svg key={s} viewBox="0 0 16 16" className="size-4 fill-current">
+          <path d="m8 1 2.1 4.6 5 .6-3.7 3.4 1 4.9L8 12.1 3.6 14.5l1-4.9L.900 6.2l5-.6Z" />
+        </svg>
+      ))}
+    </div>
+  );
+}
 
 export default function Social() {
   const hasReviews = site.reviews.length > 0;
 
   return (
-    <section id="social" className="bg-bone py-28 text-ink md:py-40">
+    <section id="social" className="bg-bone py-20 text-ink md:py-40">
       <div className="shell">
         <Reveal>
           <Eyebrow className="mb-6 text-ink/60">Clients · Community</Eyebrow>
@@ -29,11 +41,19 @@ export default function Social() {
             ? site.reviews.map((review, i) => (
                 <li key={i}>
                   <Reveal delay={i * 0.06} className="h-full">
-                    <figure className="flex h-full flex-col justify-between gap-10 border border-ink/15 p-7 md:p-9">
+                    <figure className="flex h-full flex-col gap-8 border border-ink/15 p-7 md:p-9">
+                      <div className="flex items-center justify-between gap-4">
+                        <Stars className="text-blood" />
+                        {review.sample && (
+                          <span className="eyebrow border border-ink/25 px-2 py-1.5 text-ink/60">
+                            Sample
+                          </span>
+                        )}
+                      </div>
                       <blockquote className="font-serif text-[1.7rem] leading-[1.15] md:text-[2rem]">
                         &ldquo;{review.quote}&rdquo;
                       </blockquote>
-                      <figcaption className="eyebrow flex justify-between text-ink/60">
+                      <figcaption className="eyebrow mt-auto flex justify-between gap-4 text-ink/60">
                         <span>{review.name}</span>
                         <span>{review.source}</span>
                       </figcaption>
@@ -45,13 +65,7 @@ export default function Social() {
                 <li key={i}>
                   <Reveal delay={i * 0.06} className="h-full">
                     <div className="flex h-full min-h-64 flex-col justify-between gap-10 border border-dashed border-ink/25 p-7 md:p-9">
-                      <div aria-hidden="true" className="flex gap-1 text-ink/25">
-                        {Array.from({ length: 5 }, (_, s) => (
-                          <svg key={s} viewBox="0 0 16 16" className="size-4 fill-current">
-                            <path d="m8 1 2.1 4.6 5 .6-3.7 3.4 1 4.9L8 12.1 3.6 14.5l1-4.9L.900 6.2l5-.6Z" />
-                          </svg>
-                        ))}
-                      </div>
+                      <Stars className="text-ink/25" />
                       <p className="font-serif text-[1.7rem] italic leading-[1.15] text-ink/35">
                         A real client review goes here.
                       </p>

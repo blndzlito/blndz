@@ -23,10 +23,10 @@ Values marked `TODO` are placeholders and must be replaced before launch:
 | Instagram, TikTok, Google reviews links | `social` |
 | Address, phone, email, opening hours | `contact`, `hours` |
 | Service names, prices, durations | `services` |
-| Portfolio photos | put files in `public/work/`, set `src` on each `work` item |
+| Portfolio photos | put files in `public/work/`, set `src` on each `work` item, delete its `sample: true`, run `npm run images` |
 | Brand film | replace `public/film/blndz-film.mp4` (H.264 MP4), or change `filmUrl` |
 | Try-on cuts and how the AI draws them | `src/lib/tryOnStyles.ts` |
-| Client reviews | `reviews` (empty slots show until real ones are added) |
+| Client reviews | `reviews`: paste real ones in and delete `sample: true` on each |
 
 ## Where things are
 
@@ -36,7 +36,10 @@ src/components/hero/     the 3D hero: Hero.tsx (type) + HeroField.tsx (three.js 
 src/components/sections/ one file per page section
 src/components/          nav, signup form, shared buttons
 src/lib/site.ts          all editable content
-worker/index.ts          Cloudflare Worker that stores signups (/api/subscribe)
+src/lib/imageLoader.ts   picks the right photo size for each screen
+scripts/images.mjs       makes the smaller photo copies (npm run images)
+public/r/                those copies; generated, do not edit by hand
+worker/                  Cloudflare Worker: signups, AI try-on, video streaming
 wrangler.jsonc           Cloudflare deploy config
 public/_headers          security and caching headers
 docs/                    the Claude Design prompt
@@ -51,14 +54,27 @@ docs/                    the Claude Design prompt
 - `public/img/` holds the mood imagery and `public/og.jpg` is the link-preview image.
   Paths are set in `site.media` in `src/lib/site.ts`.
 - These images were generated for launch. They are atmosphere, not photos of the
-  real shop or of real client work. Replace them with real photography when it
-  exists, and keep **The work** gallery for genuine cuts only.
+  real shop or of real clients. Replace them with real photography when it exists.
+- **The work** gallery and the reviews currently hold stand-ins: eight generated haircut
+  images and three placeholder reviews. Each one carries a small "Sample" tag on the page so
+  nobody takes it for a real BLNDZ cut or a real client's words. The tag comes from
+  `sample: true` in `src/lib/site.ts`; delete that flag on each item as you replace it with
+  the real thing. Real reviews should be copied word for word from Google.
+
+### Adding or replacing a photo
+
+1. Put the file in `public/img/` or `public/work/` (JPG, PNG or WebP, about 1600 px wide).
+2. Point to it in `src/lib/site.ts`.
+3. Run `npm run images`. It writes phone, tablet and desktop sizes to `public/r/`, so a phone
+   downloads a small file instead of the full one. Commit those files with the photo.
+
+Skipping step 3 shows a broken image, because the page asks for the resized copies.
 
 ## Deploy to Cloudflare
 
 The site deploys as a Cloudflare Worker with static assets, configured in
 [`wrangler.jsonc`](wrangler.jsonc). Pages and files in `out/` are served straight from the
-edge; the small Worker in [`worker/index.ts`](worker/index.ts) only runs for `/api/*`.
+edge; the small Worker in [`worker/index.ts`](worker/index.ts) only runs for `/api/*` (signups, try-on) and `/film/*` (video).
 
 1. In Cloudflare: **Workers & Pages → Create → Import a repository**, pick `blndzlito/blndz`.
 2. Keep the defaults:

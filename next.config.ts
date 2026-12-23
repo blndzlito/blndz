@@ -6,7 +6,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
-  images: { unoptimized: true },
+  // Photos are resized ahead of time (npm run images); the loader picks the
+  // copy that fits the screen. The widths must match scripts/images.mjs.
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/imageLoader.ts",
+    deviceSizes: [480, 768, 1200, 1920],
+    imageSizes: [],
+  },
   turbopack: {
     rules: {
       "*.css": {
