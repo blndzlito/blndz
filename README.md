@@ -107,13 +107,14 @@ the model runs on the same Cloudflare account as the site.
 
 - **Privacy.** The photo goes to the model and back. Nothing is written to storage, and the daily
   counters hold a one-day hash, not an IP address.
-- **Cost.** The default model, `flux-2-klein-9b`, uses about 1,400 "neurons" a preview (roughly
-  1.5 cents). Cloudflare gives every account 10,000 neurons a day free, which is about 7 previews.
-  Past that the account needs the **Workers Paid** plan ($5 a month) or visitors see an "at
-  capacity" message until midnight UTC. `flux-2-klein-4b` costs about a tenth as much (around 100
-  free previews a day) and follows the chosen cut a little less closely.
-- **Limits.** 3 previews a minute and 5 a day per visitor, 100 a day for the whole site. With the
-  default model that caps spend at about $1.50 a day.
+- **Cost.** Free on Cloudflare's free plan. The model, `flux-2-klein-4b`, uses roughly 100
+  "neurons" a preview, and Cloudflare gives every account 10,000 neurons a day at no charge. If
+  the allowance runs out, previews stop until midnight UTC; nothing is billed.
+- **Better results, for money.** `flux-2-klein-9b` follows the chosen cut more closely but uses
+  about 1,400 neurons a preview (roughly 1.5 cents), so the free allowance covers only about 7 a
+  day. To use it, put the account on **Workers Paid** ($5 a month) and change `TRYON_MODEL`.
+- **Limits.** 3 previews a minute and 5 a day per visitor, 80 a day for the whole site, which
+  keeps the site inside the free allowance. After that visitors see an "at capacity" message.
 - **Changing any of it.** Model and limits are the `vars` in [wrangler.jsonc](wrangler.jsonc).
 - **Known limit.** The model redraws the whole picture, so the face can shift slightly. The page
   labels every result "AI preview" and says the barber tailors the real cut.
