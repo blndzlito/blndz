@@ -121,12 +121,6 @@ export default function Hero({ locale }: { locale: Locale }) {
               </span>
             </span>
           ))}
-          <span
-            className="absolute -right-[0.34em] top-[0.12em] animate-fade-in font-sans text-[0.13em] font-medium text-bone/80"
-            style={{ animationDelay: "0.9s", fontStretch: "100%" }}
-          >
-            ®
-          </span>
         </span>
       </h1>
 
