@@ -6,8 +6,8 @@ import { Arrow } from "@/components/ui";
 type Status = "idle" | "sending" | "done" | "error";
 
 /**
- * Email (and optional SMS) capture. Posts to /api/subscribe, which is the
- * Cloudflare Pages Function in /functions/api/subscribe.ts.
+ * Email (and optional SMS) capture. Posts to /api/subscribe, which is
+ * handled by the Cloudflare Worker in /worker/index.ts.
  */
 export default function SignupForm({
   list,

@@ -1,17 +1,17 @@
 /**
- * Cloudflare Pages Function: POST /api/subscribe
+ * Cloudflare Worker for blndz.com.
  *
- * Stores early-access signups (merch, rewards, try-on) in a KV namespace.
- * Setup, once, in the Cloudflare dashboard:
- *   Workers & Pages > your project > Settings > Bindings > Add > KV namespace
- *   Variable name: LEADS
- *
- * Until that binding exists this returns 503 and the form shows a retry
- * message, so nothing is silently lost.
+ * The site itself is static files in `out/`, served directly by Cloudflare.
+ * This script only runs for /api/* (see `run_worker_first` in wrangler.jsonc)
+ * and handles one thing: POST /api/subscribe, which stores early-access
+ * signups (merch, rewards, try-on) in the LEADS KV namespace.
  */
 
 type KV = { put(key: string, value: string): Promise<void> };
-type Context = { request: Request; env: { LEADS?: KV } };
+type Env = {
+  LEADS?: KV;
+  ASSETS: { fetch(request: Request): Promise<Response> };
+};
 
 const LISTS = new Set(["merch", "rewards", "try-on"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -19,10 +19,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store" },
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
   });
 
-export async function onRequestPost({ request, env }: Context) {
+async function subscribe(request: Request, env: Env) {
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -59,3 +63,20 @@ export async function onRequestPost({ request, env }: Context) {
 
   return json({ ok: true });
 }
+
+const worker = {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname } = new URL(request.url);
+
+    if (pathname === "/api/subscribe") {
+      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      return subscribe(request, env);
+    }
+    if (pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
+
+    // Anything else that reaches the Worker is a normal page or file.
+    return env.ASSETS.fetch(request);
+  },
+};
+
+export default worker;

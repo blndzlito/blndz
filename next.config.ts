@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Static export: `next build` writes plain HTML/CSS/JS to `out/`,
-// which is what Cloudflare Pages serves. Cache Components and Partial
+// which Cloudflare serves as static assets (see wrangler.jsonc). Cache Components and Partial
 // Prefetching are not supported with `output: "export"`, so they stay off.
 const nextConfig: NextConfig = {
   output: "export",

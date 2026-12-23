@@ -35,43 +35,49 @@ src/components/hero/     the 3D hero: Hero.tsx (type) + HeroField.tsx (three.js 
 src/components/sections/ one file per page section
 src/components/          nav, signup form, shared buttons
 src/lib/site.ts          all editable content
-functions/api/           Cloudflare Pages Function that stores signups
-public/_headers          security and caching headers for Cloudflare Pages
+worker/index.ts          Cloudflare Worker that stores signups (/api/subscribe)
+wrangler.jsonc           Cloudflare deploy config
+public/_headers          security and caching headers
 docs/                    the Claude Design prompt
 ```
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare
 
-1. Push this folder to a GitHub repository.
-2. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, pick the repo.
-3. Build settings:
-   - Framework preset: **Next.js (Static HTML Export)**
-   - Build command: `npx next build`
-   - Build output directory: `out`
-4. Deploy. Every push to `main` redeploys; every pull request gets a preview URL.
+The site deploys as a Cloudflare Worker with static assets, configured in
+[`wrangler.jsonc`](wrangler.jsonc). Pages and files in `out/` are served straight from the
+edge; the small Worker in [`worker/index.ts`](worker/index.ts) only runs for `/api/*`.
+
+1. In Cloudflare: **Workers & Pages → Create → Import a repository**, pick `blndzlito/blndz`.
+2. Keep the defaults:
+   - Project name: `blndz` (must match `name` in `wrangler.jsonc`)
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+3. Deploy. Every push to `main` redeploys; other branches get a preview URL.
+
+To try the production setup on your own machine, signup endpoint included:
+
+```bash
+npm run preview
+```
 
 ### Email signups
 
-The merch, rewards and try-on forms post to `/api/subscribe`
-([`functions/api/subscribe.ts`](functions/api/subscribe.ts)), which saves each signup to a
-Cloudflare KV namespace. To switch it on:
+The merch, rewards and try-on forms post to `/api/subscribe`, which saves each signup to a
+Cloudflare KV namespace bound as `LEADS`. The namespace is created automatically on the first
+deploy. To read the signups: **Storage & Databases → KV →** the namespace attached to `blndz`.
 
-1. **Storage & Databases → KV → Create** a namespace, e.g. `blndz-leads`.
-2. In the Pages project: **Settings → Bindings → Add → KV namespace**, variable name `LEADS`.
-3. Redeploy.
-
-Until the binding exists the forms show a "try again" message; they also do that under
-`npm run dev`, because Pages Functions only run on Cloudflare.
+Under `npm run dev` the forms show a "try again" message, because the Worker is not running
+there. Use `npm run preview` to test them locally.
 
 ### Domain (registered at GoDaddy)
 
 1. In Cloudflare, **Add a site** for `blndz.com` (free plan) and note the two nameservers it gives you.
 2. In GoDaddy: **Domain → DNS → Nameservers → Change → I'll use my own**, and enter them.
-3. Back in the Pages project: **Custom domains → Set up a domain**, add `blndz.com` and `www.blndz.com`.
+3. Back in the `blndz` Worker: **Settings → Domains & Routes → Add → Custom domain**, add `blndz.com` and `www.blndz.com`.
 
 ### Analytics
 
-Turn on **Web Analytics** in the Pages project's Metrics tab. No code change or cookie banner needed.
+Turn on **Web Analytics** for `blndz.com` under **Analytics & Logs → Web Analytics** once the domain is on Cloudflare. No code change or cookie banner needed.
 Booking clicks carry `data-cta="book"` if you later want to count them as events.
 
 ## Not built yet
