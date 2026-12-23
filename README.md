@@ -24,7 +24,8 @@ Values marked `TODO` are placeholders and must be replaced before launch:
 | Address, phone, email, opening hours | `contact`, `hours` |
 | Service names, prices, durations | `services` |
 | Portfolio photos | put files in `public/work/`, set `src` on each `work` item |
-| Welcome film | put the file in `public/film/`, set `filmUrl` |
+| Brand film | replace `public/film/blndz-film.mp4` (H.264 MP4), or change `filmUrl` |
+| Try-on cuts and how the AI draws them | `src/lib/tryOnStyles.ts` |
 | Client reviews | `reviews` (empty slots show until real ones are added) |
 
 ## Where things are
@@ -74,12 +75,39 @@ npm run preview
 
 ### Email signups
 
-The rewards and try-on forms post to `/api/subscribe`, which saves each signup to a
+The rewards form posts to `/api/subscribe`, which saves each signup to a
 Cloudflare KV namespace bound as `LEADS`. The namespace is created automatically on the first
 deploy. To read the signups: **Storage & Databases → KV →** the namespace attached to `blndz`.
 
 Under `npm run dev` the forms show a "try again" message, because the Worker is not running
 there. Use `npm run preview` to test them locally.
+
+### AI try-on
+
+The try-on is live. The page crops the visitor's photo to 4:5, shrinks it to 400×500 and posts it
+to `/api/try-on` ([worker/try-on.ts](worker/try-on.ts)). The Worker asks an image-editing model on
+**Cloudflare Workers AI** to redraw only the hair and returns the picture. No API key is needed:
+the model runs on the same Cloudflare account as the site.
+
+- **Privacy.** The photo goes to the model and back. Nothing is written to storage, and the daily
+  counters hold a one-day hash, not an IP address.
+- **Cost.** The default model, `flux-2-klein-9b`, uses about 1,400 "neurons" a preview (roughly
+  1.5 cents). Cloudflare gives every account 10,000 neurons a day free, which is about 7 previews.
+  Past that the account needs the **Workers Paid** plan ($5 a month) or visitors see an "at
+  capacity" message until midnight UTC. `flux-2-klein-4b` costs about a tenth as much (around 100
+  free previews a day) and follows the chosen cut a little less closely.
+- **Limits.** 3 previews a minute and 5 a day per visitor, 100 a day for the whole site. With the
+  default model that caps spend at about $1.50 a day.
+- **Changing any of it.** Model and limits are the `vars` in [wrangler.jsonc](wrangler.jsonc).
+- **Known limit.** The model redraws the whole picture, so the face can shift slightly. The page
+  labels every result "AI preview" and says the barber tailors the real cut.
+
+`npm run preview` runs the real model from your machine (and counts against the same allowance).
+
+### Film
+
+`/film/*` goes through the Worker so video can be fetched in byte ranges, which Safari needs
+to play it.
 
 ### Domain (registered at GoDaddy)
 
@@ -94,10 +122,8 @@ Booking clicks carry `data-cta="book"` if you later want to count them as events
 
 ## Not built yet
 
-These parts of the brief need a backend or a third-party account and are stubbed in the UI:
+These parts of the brief need accounts or a third-party service and are stubbed in the UI:
 
-- **AI try-on generation.** The upload, style picker and before/after slider work; the image
-  generation call is not connected to a model.
 - **Rewards accounts.** The section collects early-access signups; logins and point tracking are not built.
 - **Automated texts** (reminders, follow-ups, win-backs). Booksy covers reminders; the rest needs an
   SMS provider. The signup form already records SMS consent with a timestamp.

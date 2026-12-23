@@ -10,13 +10,34 @@
     "directory": "./out",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Pages and files are served straight from the edge; only /api/* runs code.
-    "run_worker_first": ["/api/*"]
+    // Pages and files are served straight from the edge. Code runs only for
+    // /api/* and for video (so players can fetch it in pieces).
+    "run_worker_first": ["/api/*", "/film/*"]
   },
 
-  // Signup storage. No id on purpose: Cloudflare creates the namespace on the
-  // first deploy and attaches it to this Worker.
-  "kv_namespaces": [{ "binding": "LEADS" }],
+  // Storage. No ids on purpose: Cloudflare creates each namespace on the first
+  // deploy and attaches it to this Worker.
+  //   LEADS   rewards signups
+  //   LIMITS  daily counters for the AI try-on
+  "kv_namespaces": [{ "binding": "LEADS" }, { "binding": "LIMITS" }],
+
+  // AI try-on: the image model runs on Cloudflare Workers AI. `remote` lets
+  // `npm run preview` reach it from your machine (that usage is billed too).
+  "ai": { "binding": "AI", "remote": true },
+
+  // No more than 3 previews a minute from one visitor.
+  "ratelimits": [
+    { "name": "TRYON_BURST", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }
+  ],
+
+  "vars": {
+    // flux-2-klein-9b looks best (about 1.5 cents a preview).
+    // flux-2-klein-4b is roughly ten times cheaper and a little rougher.
+    "TRYON_MODEL": "@cf/black-forest-labs/flux-2-klein-9b",
+    // Previews one visitor can make in a day, and the whole site in a day.
+    "TRYON_PER_VISITOR_DAILY": "5",
+    "TRYON_DAILY_CAP": "100"
+  },
 
   "observability": { "enabled": true }
 }

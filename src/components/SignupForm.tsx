@@ -16,11 +16,11 @@ export default function SignupForm({
   context,
 }: {
   /** Which list this signup belongs to. */
-  list: "rewards" | "try-on";
+  list: "rewards";
   cta: string;
   /** "dark" sits on black, "light" on bone, "red" on the red section. */
   tone?: "dark" | "light" | "red";
-  /** Extra detail to store with the lead, e.g. the chosen try-on style. */
+  /** Extra detail to store with the lead. */
   context?: string;
 }) {
   const id = useId();

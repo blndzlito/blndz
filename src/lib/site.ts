@@ -1,3 +1,5 @@
+import { tryOnStyles } from "./tryOnStyles";
+
 /**
  * Everything the owner is likely to change lives here.
  * Values marked TODO are placeholders: replace them before launch.
@@ -63,7 +65,7 @@ export const site = {
   hours: [] as { days: string; time: string }[],
 
   // TODO: direct .mp4 URL or file under /public (e.g. "/film/welcome.mp4").
-  filmUrl: "",
+  filmUrl: "/film/blndz-film.mp4",
 
   // Mood imagery, generated for the launch. Swap any path for a real photo of
   // the shop when you have one (drop the file in public/img).
@@ -124,16 +126,8 @@ export const site = {
     },
   ] as Service[],
 
-  tryOnStyles: [
-    "Low Fade",
-    "Mid Fade",
-    "High Skin Fade",
-    "Taper",
-    "Textured Crop",
-    "Buzz Cut",
-    "Curly Top",
-    "Slick Back",
-  ],
+  // Edit the cuts (and how the AI is told to draw them) in ./tryOnStyles.ts.
+  tryOnStyles: tryOnStyles.map((style) => style.name),
 
   // TODO: add real photos to /public/work and set `src`.
   work: [

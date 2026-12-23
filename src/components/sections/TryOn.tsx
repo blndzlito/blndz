@@ -3,35 +3,133 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import Reveal from "@/components/Reveal";
-import SignupForm from "@/components/SignupForm";
 import { BookLink, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
+import { TRY_ON_UPLOAD } from "@/lib/tryOnStyles";
+
+/** What the visitor sees when the preview service says no. */
+const PROBLEMS: Record<string, string> = {
+  daily_limit: "That\u2019s your previews for today. Book the look, or come back tomorrow for more.",
+  too_fast: "Easy. Give it a minute, then try again.",
+  busy: "The preview studio is at capacity right now. Try again a little later.",
+  not_configured: "The preview studio is at capacity right now. Try again a little later.",
+  photo_too_large: "That photo didn\u2019t work. Try a clear, front-facing JPG or PNG.",
+  invalid_photo: "That photo didn\u2019t work. Try a clear, front-facing JPG or PNG.",
+};
+const FALLBACK_PROBLEM = "The preview didn\u2019t come through. Try again.";
+
+type Photo = { url: string; upload: Blob };
 
 /**
- * AI virtual try-on. The interface is real: upload, pick a cut, drag the
- * before/after divider. The generation step is not wired to a model yet, so
- * the "after" side says so plainly and collects early-access signups instead.
- * The photo never leaves the browser.
+ * Crop a photo to the 4:5 frame and make two copies from the same crop: a
+ * sharp one to show as "before", and a small one to send to the image model
+ * (which only accepts pictures under 512px). Same crop, so the two line up.
+ */
+async function preparePhoto(file: File): Promise<{ display: Blob; upload: Blob }> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const ratio = TRY_ON_UPLOAD.width / TRY_ON_UPLOAD.height;
+  let sw = bitmap.width;
+  let sh = bitmap.height;
+  if (sw / sh > ratio) sw = sh * ratio;
+  else sh = sw / ratio;
+  const sx = (bitmap.width - sw) / 2;
+  const sy = (bitmap.height - sh) / 2;
+
+  const draw = (width: number, height: number, quality: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("No canvas");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, width, height);
+    return new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No image"))), "image/jpeg", quality),
+    );
+  };
+
+  const displayWidth = Math.min(1000, Math.round(sw));
+  try {
+    const [display, upload] = await Promise.all([
+      draw(displayWidth, Math.round(displayWidth / ratio), 0.9),
+      draw(TRY_ON_UPLOAD.width, TRY_ON_UPLOAD.height, 0.86),
+    ]);
+    return { display, upload };
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * AI virtual try-on: upload a photo, pick a cut, get a preview, compare with
+ * the before/after divider. The preview is made by /api/try-on (the Worker),
+ * which sends the photo to an image model and keeps nothing.
  */
 export default function TryOn() {
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<Photo | null>(null);
   const [style, setStyle] = useState<string>(site.tryOnStyles[0]);
+  const [results, setResults] = useState<Record<string, string>>({});
+  const [working, setWorking] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
   const [split, setSplit] = useState(52);
-  const [asked, setAsked] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  // Every object URL we create, so they can all be released.
+  const urls = useRef<string[]>([]);
 
-  // Free the object URL when the photo is replaced or the section unmounts.
   useEffect(() => {
-    return () => {
-      if (photo) URL.revokeObjectURL(photo);
-    };
-  }, [photo]);
+    const made = urls.current;
+    return () => made.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
-  function onFile(e: ChangeEvent<HTMLInputElement>) {
+  function track(blob: Blob) {
+    const url = URL.createObjectURL(blob);
+    urls.current.push(url);
+    return url;
+  }
+
+  async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-      setPhoto(URL.createObjectURL(file));
+    e.target.value = "";
+    if (!file) return;
+    setProblem(null);
+    try {
+      const { display, upload } = await preparePhoto(file);
+      urls.current.forEach((url) => URL.revokeObjectURL(url));
+      urls.current = [];
+      setResults({});
+      setPhoto({ url: track(display), upload });
+    } catch {
+      setProblem(PROBLEMS.invalid_photo);
+    }
+  }
+
+  async function generate() {
+    if (!photo || working) return;
+    const cut = style;
+    setWorking(true);
+    setProblem(null);
+    try {
+      const body = new FormData();
+      body.append("style", cut);
+      body.append("photo", photo.upload, "photo.jpg");
+      const res = await fetch("/api/try-on", { method: "POST", body });
+      if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) {
+        const reply = (await res.json().catch(() => null)) as { error?: string } | null;
+        setProblem(PROBLEMS[reply?.error ?? ""] ?? FALLBACK_PROBLEM);
+        if (reply?.error === "daily_limit") setRemaining(0);
+        return;
+      }
+      const left = res.headers.get("x-tryon-remaining");
+      if (left !== null) setRemaining(Number(left));
+      const url = track(await res.blob());
+      setResults((current) => ({ ...current, [cut]: url }));
+      setSplit(50);
+    } catch {
+      setProblem(FALLBACK_PROBLEM);
+    } finally {
+      setWorking(false);
     }
   }
 
@@ -53,9 +151,12 @@ export default function TryOn() {
     dragging.current = false;
   }
 
+  const result = results[style];
+  const outOfPreviews = remaining === 0;
+
   const portrait = photo ? (
     // eslint-disable-next-line @next/next/no-img-element -- local blob URL, nothing to optimise
-    <img src={photo} alt="Your uploaded photo" className="absolute inset-0 size-full object-cover" />
+    <img src={photo.url} alt="Your photo" className="absolute inset-0 size-full object-cover" />
   ) : (
     <Image
       src={site.media.tryOnSample}
@@ -86,15 +187,45 @@ export default function TryOn() {
             >
               {/* After (full frame, underneath). */}
               <div className="absolute inset-0">
-                {portrait}
-                <div className="absolute inset-0 bg-ink/70 backdrop-blur-md" />
-                <div className="absolute inset-0 flex flex-col items-end justify-end p-5 text-right">
-                  <span className="eyebrow text-blood">After</span>
-                  <span className="mt-2 font-display text-4xl text-bone">{style}</span>
-                  <span className="mt-2 max-w-[20ch] text-xs leading-snug text-fog">
-                    AI preview unlocks at launch.
-                  </span>
-                </div>
+                {result ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL, nothing to optimise */}
+                    <img
+                      src={result}
+                      alt={`AI preview of you with a ${style}`}
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                    <span className="eyebrow absolute right-5 top-5 bg-ink/60 px-2 py-1 text-fog backdrop-blur-sm">
+                      AI preview
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 flex flex-col items-end bg-gradient-to-t from-ink/80 to-transparent p-5 pt-16 text-right">
+                      <span className="eyebrow text-blood">After</span>
+                      <span className="mt-2 font-display text-4xl text-bone">{style}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {portrait}
+                    <div className="absolute inset-0 bg-ink/70 backdrop-blur-md" />
+                    {working && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-1/3 animate-scan bg-gradient-to-b from-transparent via-blood/25 to-blood/60"
+                      />
+                    )}
+                    <div className="absolute inset-0 flex flex-col items-end justify-end p-5 text-right">
+                      <span className="eyebrow text-blood">After</span>
+                      <span className="mt-2 font-display text-4xl text-bone">{style}</span>
+                      <span className="mt-2 max-w-[22ch] text-xs leading-snug text-fog">
+                        {working
+                          ? "Blending your preview\u2026"
+                          : photo
+                            ? "Hit generate to see it on you."
+                            : "Upload a photo to see it on you."}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Before (clipped to the left of the divider). */}
@@ -140,15 +271,15 @@ export default function TryOn() {
           <Reveal>
             <Eyebrow className="mb-6 whitespace-nowrap text-ash">
               AI virtual try-on
-              <span className="border border-blood px-2 py-1 text-blood">Early access</span>
+              <span className="border border-blood px-2 py-1 text-blood">Beta</span>
             </Eyebrow>
             <h2 className="font-display text-[clamp(3rem,8.4vw,8rem)] text-bone">
               See it before <br />
               you <span className="font-serif italic normal-case text-blood">sit.</span>
             </h2>
             <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-fog">
-              Upload a photo, choose a cut and preview your next look before you
-              ever book. Find the one, then lock in the chair.
+              Upload a photo, choose a cut and see it on you in seconds. Find
+              the one, then lock in the chair.
             </p>
           </Reveal>
 
@@ -157,7 +288,7 @@ export default function TryOn() {
               <li>
                 <p className="eyebrow mb-4 text-ash">Step 1 — Your photo</p>
                 <label className="group flex cursor-pointer items-center gap-4 border border-dashed border-bone/25 p-5 transition-colors hover:border-bone focus-within:border-bone">
-                  <input type="file" accept="image/*" onChange={onFile} className="sr-only" />
+                  <input type="file" accept="image/*" onChange={onFile} disabled={working} className="sr-only" />
                   <span className="grid size-11 shrink-0 place-items-center bg-bone text-ink transition-colors group-hover:bg-blood group-hover:text-bone">
                     <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6">
                       <path d="M8 11V3M4.5 6 8 2.5 11.5 6M2.5 13.5h11" />
@@ -168,7 +299,7 @@ export default function TryOn() {
                       {photo ? "Photo added. Choose another" : "Upload a front-facing photo"}
                     </span>
                     <span className="mt-0.5 block text-sm text-ash">
-                      Stays on your device. Nothing is uploaded.
+                      Used only to make your preview. We don&rsquo;t keep it.
                     </span>
                   </span>
                 </label>
@@ -185,7 +316,10 @@ export default function TryOn() {
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => setStyle(name)}
+                        onClick={() => {
+                          setStyle(name);
+                          setProblem(null);
+                        }}
                         className={`h-10 border px-4 text-sm font-medium transition-colors ${
                           active
                             ? "border-bone bg-bone text-ink"
@@ -200,27 +334,40 @@ export default function TryOn() {
               </li>
 
               <li>
-                <p className="eyebrow mb-4 text-ash">Step 3 — Make it real</p>
-                {asked ? (
-                  <div>
-                    <p className="mb-5 max-w-[40ch] text-fog">
-                      The AI preview is in the works. Leave your email and you
-                      get first access the day it goes live.
-                    </p>
-                    <SignupForm list="try-on" cta="Notify me" context={style} />
-                  </div>
-                ) : (
-                  <div className="flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setAsked(true)}
-                      className="inline-flex h-12 items-center border border-bone/25 px-6 font-display text-[1.05rem] tracking-[0.04em] leading-none text-bone transition-colors hover:border-bone hover:bg-bone hover:text-ink"
+                <p className="eyebrow mb-4 text-ash">Step 3 — See it, then book it</p>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={generate}
+                    disabled={!photo || working || outOfPreviews}
+                    className={`inline-flex h-12 items-center px-6 font-display text-[1.05rem] tracking-[0.04em] leading-none transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      result
+                        ? "border border-bone/25 text-bone enabled:hover:border-bone enabled:hover:bg-bone enabled:hover:text-ink"
+                        : "bg-bone text-ink enabled:hover:bg-blood enabled:hover:text-bone"
+                    }`}
+                  >
+                    {working ? "Generating\u2026" : result ? "Generate again" : "Generate my preview"}
+                  </button>
+                  <BookLink>Book the {style}</BookLink>
+                  {result && (
+                    <a
+                      href={result}
+                      download={`blndz-${style.toLowerCase().replace(/\s+/g, "-")}.jpg`}
+                      className="inline-flex h-12 items-center px-2 text-sm text-fog underline decoration-bone/30 underline-offset-4 hover:text-bone"
                     >
-                      Get early access
-                    </button>
-                    <BookLink>Book the {style}</BookLink>
-                  </div>
-                )}
+                      Save preview
+                    </a>
+                  )}
+                </div>
+                <p aria-live="polite" className="mt-4 min-h-5 max-w-[46ch] text-sm text-blood">
+                  {problem}
+                </p>
+                <p className="mt-1 max-w-[46ch] text-sm leading-relaxed text-ash">
+                  {!photo && "Add a photo first. "}
+                  AI preview, not a promise: your barber tailors the real cut to
+                  your hair.
+                  {remaining !== null && remaining > 0 && ` ${remaining} more today.`}
+                </p>
               </li>
             </ol>
           </Reveal>

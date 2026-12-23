@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
 
-/** The founder's welcome film. Shows a poster frame until `site.filmUrl` is set. */
+/** The brand film. Shows the poster frame until someone presses play. */
 export default function Film() {
   const ref = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -30,8 +30,8 @@ export default function Film() {
             </h2>
           </div>
           <p className="max-w-[36ch] text-[0.95rem] leading-relaxed text-ash">
-            A message from the founder: the craft, the city and where BLNDZ goes
-            from here.
+            The city, the chair, the cut. Twenty-two seconds on where BLNDZ is
+            headed.
           </p>
         </div>
 
@@ -73,11 +73,11 @@ export default function Film() {
                   <span className="size-1.5 rounded-full bg-blood" />
                   BLNDZ / Welcome film
                 </span>
-                <span className="hidden sm:inline">00:00:00:00</span>
+                <span className="hidden sm:inline">00:00:22:00</span>
               </div>
               <div className="eyebrow absolute inset-x-5 bottom-5 hidden justify-between text-bone/70 sm:flex md:inset-x-8 md:bottom-8">
                 <span>{site.city}</span>
-                <span>2.39 : 1</span>
+                <span>16 : 9</span>
               </div>
 
               <button
