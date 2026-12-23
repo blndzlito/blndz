@@ -19,18 +19,6 @@ export type Service = {
   duration: string;
 };
 
-export type WorkItem = {
-  id: string;
-  title: Text;
-  category: WorkCategory;
-  /** Path under /public, e.g. "/work/low-fade-01.jpg". Empty = placeholder tile. */
-  src: string;
-  /** Grid footprint. */
-  shape: "tall" | "wide" | "square";
-  /** True for a stand-in image: the tile is tagged "Sample". Remove it once the photo is a real BLNDZ cut. */
-  sample?: boolean;
-};
-
 export type Review = {
   quote: Text;
   name: Text;
@@ -38,15 +26,6 @@ export type Review = {
   /** True for placeholder wording: the card is tagged "Sample". Remove it on a real review. */
   sample?: boolean;
 };
-
-export const workCategories = [
-  "Fades",
-  "Tapers",
-  "Beards",
-  "Designs",
-  "Transformations",
-] as const;
-export type WorkCategory = (typeof workCategories)[number];
 
 export const site = {
   name: "BLNDZ",
@@ -93,7 +72,7 @@ export const site = {
     { id: "vision", href: "#vision" },
     { id: "tryOn", href: "#try-on" },
     { id: "services", href: "#services" },
-    { id: "work", href: "#work" },
+    { id: "work", href: "#clients" },
     { id: "rewards", href: "#rewards" },
   ] as const,
 
@@ -158,21 +137,6 @@ export const site = {
 
   // Edit the cuts (and how the AI is told to draw them) in ./tryOnStyles.ts.
   tryOnStyles: tryOnStyles.map((style) => style.name),
-
-  // TODO: add real photos to /public/work and set `src`.
-  work: [
-    // These eight are generated stand-ins, not BLNDZ clients. For each real
-    // photo: drop it in public/work, point `src` at it, delete `sample: true`,
-    // then run `npm run images`.
-    { id: "01", title: { en: "Low skin fade", es: "Skin fade bajo" }, category: "Fades", src: "/work/01-low-skin-fade.webp", shape: "tall", sample: true },
-    { id: "02", title: { en: "Classic taper", es: "Taper clásico" }, category: "Tapers", src: "/work/02-classic-taper.webp", shape: "square", sample: true },
-    { id: "03", title: { en: "Beard sculpt", es: "Perfilado de barba" }, category: "Beards", src: "/work/03-beard-sculpt.webp", shape: "square", sample: true },
-    { id: "04", title: { en: "Freestyle design", es: "Diseño freestyle" }, category: "Designs", src: "/work/04-freestyle-design.webp", shape: "wide", sample: true },
-    { id: "05", title: { en: "Before / after", es: "Antes / después" }, category: "Transformations", src: "/work/05-before-after.webp", shape: "tall", sample: true },
-    { id: "06", title: "Mid fade + crop", category: "Fades", src: "/work/06-mid-fade-crop.webp", shape: "square", sample: true },
-    { id: "07", title: { en: "Low taper", es: "Taper bajo" }, category: "Tapers", src: "/work/07-low-taper.webp", shape: "wide", sample: true },
-    { id: "08", title: { en: "Line-up detail", es: "Detalle del line-up" }, category: "Beards", src: "/work/08-line-up-detail.webp", shape: "square", sample: true },
-  ] as WorkItem[],
 
   // The shop's overall rating, read off its Booksy profile on 23 Dec 2026.
   // Update the two numbers when they change. The count is shown rounded down

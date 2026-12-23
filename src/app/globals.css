@@ -156,17 +156,6 @@ body::after {
   }
 }
 
-/* Portfolio photos sit in black and white and turn to colour under the cursor.
-   Touch screens have no hover, so they show the colour straight away. */
-@media (hover: hover) {
-  .work-photo {
-    filter: grayscale(1);
-  }
-  .group:hover .work-photo {
-    filter: grayscale(0);
-  }
-}
-
 /* ── The hero picture ─────────────────────────────────────────────────────
    It is sized from the hero's own box (cq units) so the pavement in front of
    the shop always lands on the same line, just above the copy, and the

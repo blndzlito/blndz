@@ -15,9 +15,6 @@
 /r/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-/work/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
 /clients/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

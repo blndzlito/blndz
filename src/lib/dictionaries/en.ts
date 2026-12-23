@@ -152,25 +152,6 @@ export const en = {
     priceOn: "Price on {provider}",
   },
 
-  work: {
-    eyebrow: "The work",
-    heading: "Proof,",
-    headingAccent: "cut by cut.",
-    instagram: "Latest on Instagram",
-    filterLabel: "Filter the portfolio",
-    all: "All",
-    categories: {
-      Fades: "Fades",
-      Tapers: "Tapers",
-      Beards: "Beards",
-      Designs: "Designs",
-      Transformations: "Transformations",
-    },
-    sampleAlt: "{title}, sample image",
-    photoAlt: "{title} by BLNDZ",
-    photoSlot: "Photo slot",
-  },
-
   clients: {
     eyebrow: "Client gallery",
     heading: "Fresh out",

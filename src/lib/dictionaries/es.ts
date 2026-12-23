@@ -154,25 +154,6 @@ export const es: typeof en = {
     priceOn: "Precio en {provider}",
   },
 
-  work: {
-    eyebrow: "El trabajo",
-    heading: "Pruebas,",
-    headingAccent: "corte a corte.",
-    instagram: "Lo último en Instagram",
-    filterLabel: "Filtrar el portafolio",
-    all: "Todo",
-    categories: {
-      Fades: "Fades",
-      Tapers: "Tapers",
-      Beards: "Barbas",
-      Designs: "Diseños",
-      Transformations: "Transformaciones",
-    },
-    sampleAlt: "{title}, imagen de muestra",
-    photoAlt: "{title} por BLNDZ",
-    photoSlot: "Espacio para foto",
-  },
-
   clients: {
     eyebrow: "Galería de clientes",
     heading: "Recién salidos",

@@ -10,7 +10,6 @@ import Rewards from "@/components/sections/Rewards";
 import Services from "@/components/sections/Services";
 import Social from "@/components/sections/Social";
 import TryOn from "@/components/sections/TryOn";
-import Work from "@/components/sections/Work";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 /** The whole one-page site, in one language. */
@@ -29,7 +28,6 @@ export default function HomePage({ locale }: { locale: Locale }) {
         <Film locale={locale} />
         <TryOn locale={locale} />
         <Services locale={locale} />
-        <Work locale={locale} />
         <Clients locale={locale} />
         <Rewards locale={locale} />
         <Social locale={locale} />

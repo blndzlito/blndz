@@ -44,7 +44,7 @@ export default function Clients({ locale }: { locale: Locale }) {
   const photo = viewing === null ? null : clientPhotos[viewing];
 
   return (
-    <section id="clients" className="border-t border-bone/10 bg-ink py-20 md:py-40">
+    <section id="clients" className="bg-ink py-20 md:py-40">
       <div className="shell">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-8">
