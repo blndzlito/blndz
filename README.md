@@ -24,7 +24,7 @@ Values marked `TODO` are placeholders and must be replaced before launch:
 | Service names, prices, durations | `services` |
 | Brand film | replace `public/film/blndz-film.mp4` (H.264 MP4), or change `filmUrl` |
 | Try-on cuts, their thumbnails and how the AI draws them | `src/lib/tryOnStyles.ts`; thumbnails are 320×400 files in `public/cuts/` |
-| Rating and client reviews | `rating` holds the Booksy score and review count; `reviews` is empty, paste real ones in to show them as cards |
+| Rating and client reviews | `rating` holds the Booksy score and review count; `reviews` holds the review cards |
 | Client gallery photos | `public/clients/` and the list in `src/lib/clients.ts`, then run `npm run images` |
 
 ## Two languages
@@ -79,7 +79,8 @@ docs/                    the Claude Design prompt
 - **The client gallery** holds real photos from the shop's Booksy portfolio, in
   `public/clients/`, listed in `src/lib/clients.ts`.
 - **Reviews.** The page shows the shop's overall Booksy rating from `rating` in
-  `src/lib/site.ts`. To feature individual reviews, copy them word for word into `reviews`.
+  `src/lib/site.ts`, and six real five-star reviews from `reviews`, copied word for word
+  from Booksy. Add or swap reviews the same way: exactly as the client wrote them.
 
 ### Adding or replacing a photo
 

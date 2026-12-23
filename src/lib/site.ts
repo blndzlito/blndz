@@ -148,11 +148,43 @@ export const site = {
     url: "https://booksy.com/en-us/385351_litoblndz_barber-shop_15889_miami",
   },
 
-  // Reviews shown as cards under the rating. Paste in the ones the shop wants
-  // to feature, each as { quote: "...", name: "First name", source: "Booksy" }.
-  // A plain "..." quote shows as the client wrote it, in both languages.
-  // While this list is empty, only the rating above is shown.
-  reviews: [] as Review[],
+  // Reviews shown as cards under the rating. These six are five-star reviews
+  // copied word for word from the shop's Booksy page on 23 Dec 2026, with the
+  // first name Booksy shows. To add one, copy it exactly as the client wrote
+  // it: { quote: "...", name: "First name", source: "Booksy" }. A plain
+  // "..." quote shows as written, in both languages.
+  reviews: [
+    {
+      quote: "Lito gives the best fades and always a professional. The best barber in Miami!",
+      name: "Jonathan",
+      source: "Booksy",
+    },
+    {
+      quote: "Lito always gets me right. Great guy, very professional and the cuts be bringing me back to life 🙏🏽",
+      name: "Christian",
+      source: "Booksy",
+    },
+    {
+      quote: "Great barber,welcoming,very professional and amazing energy !",
+      name: "Karim",
+      source: "Booksy",
+    },
+    {
+      quote: "Detailed barber! Highly recommended if in the South Miami and need to look sharp for any occasion!",
+      name: "Paul",
+      source: "Booksy",
+    },
+    {
+      quote: "One haircut from Lito and I promise you won’t go anywhere else 🫡",
+      name: "Bryan",
+      source: "Booksy",
+    },
+    {
+      quote: "First day in Miami I was referred to Lito and I have zero regrets. Highly recommend.",
+      name: "DaMonte",
+      source: "Booksy",
+    },
+  ] as Review[],
 
   rewards: [
     {
