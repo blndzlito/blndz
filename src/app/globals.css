@@ -166,3 +166,35 @@ body::after {
     filter: grayscale(0);
   }
 }
+
+/* The hero picture. It is sized from the hero's own box (cq units) so the
+   pavement in front of the shop always lands on the same line, just above the
+   copy, and the skyline rises to the foot of the wordmark.
+   --w      how wide the picture is drawn
+   --ratio  the file's width divided by its height
+   --ground how far down the file the pavement is (0 = top, 1 = bottom)
+   --line   where that pavement sits in the hero */
+.hero-art {
+  --w: max(100cqw, 187cqh);
+  --ratio: 2.3331;
+  --ground: 0.76;
+  --line: 72cqh;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--line) - var(--ground) * var(--w) / var(--ratio));
+  width: var(--w);
+  max-width: none;
+  height: calc(var(--w) / var(--ratio));
+  transform: translateX(-50%);
+  /* The file's black is a shade off the page's, so let only the light through. */
+  mix-blend-mode: screen;
+}
+/* Phones held upright get the tall crop; keep in step with the <source> in Hero.tsx. */
+@media (max-aspect-ratio: 4/5) {
+  .hero-art {
+    --w: max(100cqw, min(130cqw, 75cqh));
+    --ratio: 0.5625;
+    --ground: 0.745;
+    --line: 71cqh;
+  }
+}

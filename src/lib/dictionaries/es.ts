@@ -57,7 +57,6 @@ export const es: typeof en = {
     tags: "Barbería · Grooming · Estilo de vida",
     line: "Más que un corte.",
     lineAccent: "Es una experiencia.",
-    hint: "Mueve el cursor — gira los postes",
     tryLook: "Prueba un look",
   },
 

@@ -1,7 +1,7 @@
 # BLNDZ® — blndz.com
 
 Marketing site for BLNDZ, a barber and grooming brand in South Miami.
-Next.js 16 (App Router, static export) · Tailwind CSS 4 · three.js · Motion · Lenis.
+Next.js 16 (App Router, static export) · Tailwind CSS 4 · Motion · Lenis.
 
 ## Run it
 
@@ -52,7 +52,7 @@ src/app/(en)/            the English page and its layout ("/")
 src/app/(es)/es/         the Spanish page ("/es/"); its layout is src/app/(es)/layout.tsx
 src/app/                 the 404 page, sitemap, robots, global styles
 src/components/HomePage.tsx  the page itself: every section, in one language
-src/components/hero/     the 3D hero: Hero.tsx (type) + HeroPoles.tsx (three.js barber poles)
+src/components/hero/     Hero.tsx: the wordmark over the skyline picture (public/img/hero-wide, hero-tall)
 src/components/sections/ one file per page section
 src/components/          nav, signup form, shared buttons
 src/lib/site.ts          all editable content

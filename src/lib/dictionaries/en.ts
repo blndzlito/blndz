@@ -55,7 +55,6 @@ export const en = {
     tags: "Barber · Grooming · Lifestyle",
     line: "More than a haircut.",
     lineAccent: "It’s an experience.",
-    hint: "Move your cursor — spin the poles",
     tryLook: "Try a look",
   },
 
