@@ -4,7 +4,7 @@ Paste everything below the line into Claude Design.
 
 ---
 
-Design a high-fidelity website for **BLNDZ®**, a premium barber and grooming brand in South Miami, FL, run by a solo founder-barber. The site lives at blndz.com. Tagline: "More than a haircut. It's an experience." Sign-off line: "BLNDZ — The Next Level."
+Design a high-fidelity website for **BLNDZ®**, a premium barber and grooming brand in South Miami, FL, run by a solo founder-barber. The site lives at litoblndz.com. Tagline: "More than a haircut. It's an experience." Sign-off line: "BLNDZ — The Next Level."
 
 **The goal.** This must not look like a barbershop website. No barber poles, no vintage badges, no crossed razors, no stock photos of smiling clients, no template "hero + three cards" layout. It should feel like a luxury streetwear label or a boutique hotel that happens to cut hair: confident, cinematic, quiet, expensive. The one thing a visitor should remember is the brand; the one thing they should do is book.
 

@@ -1,4 +1,4 @@
-# BLNDZ® — blndz.com
+# BLNDZ® — litoblndz.com
 
 Marketing site for BLNDZ, a barber and grooming brand in South Miami.
 Next.js 16 (App Router, static export) · Tailwind CSS 4 · Motion · Lenis.
@@ -149,13 +149,13 @@ to play it.
 
 ### Domain (registered at GoDaddy)
 
-1. In Cloudflare, **Add a site** for `blndz.com` (free plan) and note the two nameservers it gives you.
+1. In Cloudflare, **Add a site** for `litoblndz.com` (free plan) and note the two nameservers it gives you.
 2. In GoDaddy: **Domain → DNS → Nameservers → Change → I'll use my own**, and enter them.
-3. Back in the `blndz` Worker: **Settings → Domains & Routes → Add → Custom domain**, add `blndz.com` and `www.blndz.com`.
+3. Back in the `blndz` Worker: **Settings → Domains & Routes → Add → Custom domain**, add `litoblndz.com` and `www.litoblndz.com`.
 
 ### Analytics
 
-Turn on **Web Analytics** for `blndz.com` under **Analytics & Logs → Web Analytics** once the domain is on Cloudflare. No code change or cookie banner needed.
+Turn on **Web Analytics** for `litoblndz.com` under **Analytics & Logs → Web Analytics** once the domain is on Cloudflare. No code change or cookie banner needed.
 Booking clicks carry `data-cta="book"` if you later want to count them as events.
 
 ## Not built yet

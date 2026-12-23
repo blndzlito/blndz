@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker for blndz.com.
+ * Cloudflare Worker for litoblndz.com.
  *
  * The site itself is static files in `out/`, served directly by Cloudflare.
  * This script only runs for /api/* (see `run_worker_first` in wrangler.jsonc):

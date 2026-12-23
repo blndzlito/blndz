@@ -50,7 +50,7 @@ export type WorkCategory = (typeof workCategories)[number];
 
 export const site = {
   name: "BLNDZ",
-  url: "https://www.blndz.com",
+  url: "https://www.litoblndz.com",
   city: "South Miami",
   region: "FL",
   country: "US",
